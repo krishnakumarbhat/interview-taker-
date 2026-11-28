@@ -1,0 +1,553 @@
+{
+  "schema_version": 1,
+  "domain": "rlvr_grpo",
+  "title": "RLVR / GRPO Post-Training & Axiom (TMLR Paper)",
+  "priority": 1.3,
+  "core_traps": [
+    "The TMLR paper is UNDER REVIEW - never say accepted/published",
+    "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+    "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+  ],
+  "questions": [
+    {
+      "id": "rlvr_grpo-001",
+      "domain": "rlvr_grpo",
+      "difficulty": "basic",
+      "interviewer_background": "generalist_swe",
+      "question": "What is RLVR and how does it differ from RLHF?",
+      "what_they_really_test": "Post-training landscape.",
+      "direct_answer_30s": "RLHF trains a reward model from human preference comparisons and optimizes the policy against it, usually with PPO. RLVR - reinforcement learning from verifiable rewards - replaces the learned reward with a programmatic verifier: a math answer checker, unit tests for code. Rewards are cheap and hard to hack, but you're limited to tasks where correctness can be checked.",
+      "steering_pivot": "My TMLR submission is about a failure that's specific to RLVR with group-relative normalization - 'silent gradient death' - and a minimal diagnostic for it.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "What is silent gradient death?",
+      "knockout_answer": "GRPO normalizes rewards within each prompt's group of rollouts. If every rollout gets the same reward - all fail or all pass - the advantages are exactly zero and the prompt contributes nothing to the gradient, while still costing compute. 'Silent' because dashboards still look healthy.",
+      "red_flags_to_avoid": [
+        "Saying RLVR needs a reward model",
+        "Saying RLHF can't use PPO",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-002",
+      "domain": "rlvr_grpo",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "Explain GRPO's advantage computation.",
+      "what_they_really_test": "Core algorithm.",
+      "direct_answer_30s": "For each prompt you sample a group of G rollouts with rewards r_1..r_G. The advantage for rollout i is (r_i - mean) / std over the group - no learned value function, so it's critic-free. Then a PPO-style clipped objective uses those advantages, usually with a KL penalty to a reference. The group mean acts as the baseline.",
+      "steering_pivot": "And that normalization is exactly where it breaks: zero within-group variance gives identically zero advantages. My paper shows there are five remedy-distinct reasons that happens, and group statistics alone can't tell them apart.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "What are the five mechanisms?",
+      "knockout_answer": "Verifier label noise, which looks like honest interior difficulty; within-group rollout dependence, like KV-prefix reuse or duplicate samples, which scales signal by (1 - rho); soft-verifier plateaus with continuous scorer jitter; cross-prompt mis-grouping, where mixed batches resurrect dead prompts; and dual-endpoint pooling, where half p=0 and half p=1 reads like 0.5 difficulty. Remedies: re-verify, dedupe, re-score, fix batching, fix the pool.",
+      "red_flags_to_avoid": [
+        "Saying GRPO uses a critic",
+        "Forgetting the std normalization",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-003",
+      "domain": "rlvr_grpo",
+      "difficulty": "senior",
+      "interviewer_background": "ml_researcher",
+      "question": "What is the minimal sufficient triplet and why is it minimal?",
+      "what_they_really_test": "Your core contribution.",
+      "direct_answer_30s": "T1 is the group mean reward - the endpoint detector for all-fail or all-pass. T2 is the duplicate-trajectory-hash collision rate - the dependence meter, since E[T2] = rho. T3 is the absolute correlation between advantages and a policy covariate - the pseudo-signal meter: under flip noise it attenuates linearly, so you can invert it for epsilon. Minimality is by constructive ablation: every 2-of-3 subset goes fully blind on a remedy-distinct contrast.",
+      "steering_pivot": "In the benchmark it flagged 6/6 dead runs where ACR/AVSPO and RL-ZVP reported false recovery, and rlvr-audit runs on 50 prompts in 0.22 seconds with only NumPy.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "What does 'false recovery' look like?",
+      "knockout_answer": "On a prompt with true accuracy exactly 0, label noise from the verifier creates reward variance, so a variance-based index like advantage coefficient of variation read 2.92 - 'healthy'. The triplet's T3 shows the advantages don't align with any causal covariate, so it's flagged PSEUDO_SIGNAL with the remedy 're-verify'.",
+      "red_flags_to_avoid": [
+        "Claiming the paper is accepted",
+        "Not knowing what each T measures",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-004",
+      "domain": "rlvr_grpo",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "Why not just filter out zero-variance groups like DAPO does?",
+      "what_they_really_test": "Positioning vs prior work.",
+      "direct_answer_30s": "Filtering is fine when zero variance genuinely means 'too easy or too hard'. But zero - or fake nonzero - variance has at least five causes needing different fixes. Filtering treats a verifier bug, a batching bug and a curriculum success identically: by deleting the evidence. And some failure modes produce nonzero variance with no causal content, which filtering never catches.",
+      "steering_pivot": "That's the paper's thesis: audit before you train. The triplet diagnoses each prompt with a verdict and a remedy - HEALTHY, STARVED, SATURATED, PSEUDO_SIGNAL, DEPENDENCE_DEAD, SOFT_PLATEAU, CROSS_PROMPT_MISGROUP.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "How does within-group dependence kill the signal at interior difficulty?",
+      "knockout_answer": "If group members share compute - KV-prefix reuse, duplicate sampling, replay - the count of successes becomes a mixture of binomial and all-or-nothing. The mean stays Gp, but centered energy scales by (1 - rho). At rho = 1, the std is identically zero even at true accuracy around 0.7 - a learnable prompt annihilated. Group means can't see it; duplicate hashes invert it linearly.",
+      "red_flags_to_avoid": [
+        "Dismissing prior work",
+        "Overclaiming universality",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-005",
+      "domain": "rlvr_grpo",
+      "difficulty": "basic",
+      "interviewer_background": "recruiter",
+      "question": "Explain your TMLR paper to me like I'm not technical.",
+      "what_they_really_test": "Non-specialist translation of research.",
+      "direct_answer_30s": "When you train an AI by rewarding correct answers, it learns by comparing its own attempts - better than average gets reinforced. If all attempts score the same, it learns nothing from that question, but the training still burns compute and the dashboards look fine. I found five different reasons that happens and built a quick checkup that tells you which one, so you apply the right fix.",
+      "steering_pivot": "The checkup runs in a fraction of a second, and in testing it caught all 6 broken runs that two recent methods thought were fine.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "Is it published?",
+      "knockout_answer": "It's under review at TMLR, a peer-reviewed machine-learning journal. The tool itself is open source and usable now.",
+      "red_flags_to_avoid": [
+        "Calling it published",
+        "Math with a recruiter",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-006",
+      "domain": "rlvr_grpo",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "What is QLoRA and NF4?",
+      "what_they_really_test": "PEFT knowledge.",
+      "direct_answer_30s": "LoRA freezes base weights and trains a low-rank update W + BA with small rank r, cutting trainable parameters and optimizer memory dramatically. QLoRA additionally stores the frozen base in 4-bit NF4 - NormalFloat4, a 4-bit data type with quantization levels placed at quantiles of a normal distribution, matching how weights are distributed - plus double quantization of scales and paged optimizers. Matmuls dequantize on the fly to BF16.",
+      "steering_pivot": "That's how Axiom fits: Qwen2.5-Math-1.5B with 4-bit QLoRA plus GRPO/ORPO - 13 variants trained and evaluated at 2.2 GB of VRAM or less on a 4 GB laptop GPU.",
+      "target_anchor": "Axiom platform (Qwen2.5-Math-1.5B, 4-bit QLoRA + GRPO/ORPO, 13 variants <= 2.2 GB VRAM)",
+      "anchor_id": "axiom_platform",
+      "invited_followup": "Why GRPO and ORPO rather than PPO or DPO under that budget?",
+      "knockout_answer": "PPO needs a critic and usually a reference model resident; DPO needs a reference model. GRPO is critic-free - the group mean is the baseline - and ORPO is reference-free, folding an odds-ratio preference term into the SFT loss. Under 4 GB, every resident model you avoid matters.",
+      "red_flags_to_avoid": [
+        "Saying QLoRA trains 4-bit weights",
+        "Calling NF4 'INT4'",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-007",
+      "domain": "rlvr_grpo",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "What is ORPO?",
+      "what_they_really_test": "Preference-optimization methods.",
+      "direct_answer_30s": "ORPO - odds-ratio preference optimization - combines supervised fine-tuning with a preference term in one stage. The loss is the NLL on the chosen response plus lambda times a term pushing up the log odds ratio of chosen over rejected. No reference model and no separate SFT stage, so it's memory- and pipeline-efficient.",
+      "steering_pivot": "In Axiom I used it alongside GRPO - for example orpo_qwen25_math with chosen/rejected pairs, and mix_sft_orpo - inside the 2.2 GB VRAM budget.",
+      "target_anchor": "Axiom platform (Qwen2.5-Math-1.5B, 4-bit QLoRA + GRPO/ORPO, 13 variants <= 2.2 GB VRAM)",
+      "anchor_id": "axiom_platform",
+      "invited_followup": "How do you build chosen/rejected pairs for math?",
+      "knockout_answer": "Sample multiple solutions, verify each with the SymPy harness, and pair a verified-correct solution with an incorrect one for the same problem. The verifier produces the preference labels, so no human annotation is needed.",
+      "red_flags_to_avoid": [
+        "Confusing ORPO with DPO",
+        "Saying it needs a reward model",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-008",
+      "domain": "rlvr_grpo",
+      "difficulty": "senior",
+      "interviewer_background": "ml_researcher",
+      "question": "How does your SymPy verification harness work, and why MCTS?",
+      "what_they_really_test": "Evaluation design.",
+      "direct_answer_30s": "Extract the final answer from \\boxed{}, parse prediction and gold into SymPy expressions, and check simplify(prediction - gold) == 0, so '1/2', '0.5' and '\\frac{1}{2}' all match. That eliminates string-matching false negatives. MCTS-guided inference explores reasoning steps as a tree, using verifier or process-reward signals to expand promising branches instead of sampling flat.",
+      "steering_pivot": "That harness evaluated all 13 Axiom variants at <= 2.2 GB VRAM on a 4 GB GPU - with the caveat I always add: small-sample smoke-suite numbers, not GSM8K-full or SOTA.",
+      "target_anchor": "Axiom platform (Qwen2.5-Math-1.5B, 4-bit QLoRA + GRPO/ORPO, 13 variants <= 2.2 GB VRAM)",
+      "anchor_id": "axiom_platform",
+      "invited_followup": "What did MCTS actually do to results?",
+      "knockout_answer": "Honestly, the MCTS-heavy pair scored lower on boxed_exact - 0.6250 and 0.5000 - than six variants at 1.0000, though all 13 reached symbolic equivalence of 1.0 on the smoke set. Search helped when the format held; it cost format discipline. I'd report that, not hide it.",
+      "red_flags_to_avoid": [
+        "Presenting smoke-suite scores as benchmark results",
+        "No mention of equivalence checking",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-009",
+      "domain": "rlvr_grpo",
+      "difficulty": "adversarial",
+      "interviewer_background": "ml_researcher",
+      "question": "A 1.5B model on a 4 GB GPU isn't real research. Why should a lab care?",
+      "what_they_really_test": "Defend constrained-compute research.",
+      "direct_answer_30s": "The constraint is what made the finding visible. With little compute you can't afford dead prompts, so I instrumented everything - and found that group statistics are blind to five distinct failure modes. That finding is about the algorithm, not the model size: the triplet works from rollout records any RLVR pipeline already keeps.",
+      "steering_pivot": "That's why the deliverable is the TMLR paper and rlvr-audit - 37 runs, 4 theorems, 6/6 dead runs caught where two recent methods reported false recovery.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "Would it hold at 70B?",
+      "knockout_answer": "The theorems are about the estimator, not the network - zero within-group variance gives zero advantage at any scale, and KV-prefix reuse dependence is more common in large-scale serving. What I can't claim is the empirical prevalence at frontier scale; that needs their logs, and the audit costs one hash and one bit per rollout to collect.",
+      "red_flags_to_avoid": [
+        "Getting defensive",
+        "Claiming frontier-scale validation",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-010",
+      "domain": "rlvr_grpo",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "What's the KL penalty in GRPO/PPO for, and what happens without it?",
+      "what_they_really_test": "RL stability.",
+      "direct_answer_30s": "The KL term keeps the policy close to a reference, usually the SFT model. It prevents reward hacking and distribution collapse - the policy drifting into degenerate text the verifier happens to accept. Without it you can get entropy collapse: rollouts become identical, and in GRPO that also kills within-group variance.",
+      "steering_pivot": "Identical rollouts are exactly what T2 - the duplicate-trajectory-hash rate - detects in rlvr-audit, as within-group dependence.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "How is entropy collapse different from dependence?",
+      "knockout_answer": "Entropy collapse is the policy itself becoming deterministic - a training dynamic. Dependence is the sampling setup making rollouts share state - an infrastructure bug, like prefix reuse. Both raise duplicate hashes, but the remedy differs: entropy regularization or temperature versus fixing the sampler. That's why the verdict comes with context.",
+      "red_flags_to_avoid": [
+        "Saying KL is only for speed",
+        "Not knowing reward hacking",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-011",
+      "domain": "rlvr_grpo",
+      "difficulty": "senior",
+      "interviewer_background": "ml_researcher",
+      "question": "Why do soft (continuous) verifiers cause a plateau?",
+      "what_they_really_test": "Deep mechanism.",
+      "direct_answer_30s": "With continuous scores, the std-normalized advantage loses the endpoint cliff that binary rewards have. Scorer jitter alone gives nonzero within-group variance at any mastery level, so gradient energy plateaus at a constant: permanent pseudo-signal. And since std normalization is shift-invariant, a solved pool with jitter looks identical to a pure-noise task under every group statistic.",
+      "steering_pivot": "The remedy in the paper is deterministic re-scoring against the canonical outcome bit, which restores zero variance exactly - and T3 is what flags it, because jitter has no causal alignment with the policy.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "Why not just binarize the soft score with a threshold?",
+      "knockout_answer": "Naive binarization of noise around the threshold recreates Bernoulli(1/2) pseudo-signal from the noise itself - it manufactures fake learnability. You need the canonical outcome, not a thresholded noisy score.",
+      "red_flags_to_avoid": [
+        "Saying continuous rewards are always better",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-012",
+      "domain": "rlvr_grpo",
+      "difficulty": "intermediate",
+      "interviewer_background": "generalist_swe",
+      "question": "How did you make rlvr-audit fast and usable?",
+      "what_they_really_test": "Engineering of research tools.",
+      "direct_answer_30s": "NumPy only - no torch dependency - vectorized over prompts and rollouts. It consumes records any instrumented environment already keeps: trajectory hashes, fired-action indicators, verifier scores and prompt IDs. It outputs a verdict per prompt with the remedy attached. 50 prompts audit in 0.22 seconds, so it runs before every training step if you want.",
+      "steering_pivot": "That speed is the point: 'audit before you train' only works if the audit is essentially free.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "What do you need to log to use it?",
+      "knockout_answer": "One hash and one bit per rollout - the trajectory hash for T2 and a policy covariate indicator for T3 - plus the reward and prompt ID. Without covariates, a black-box T1 + T2 variant still detects dependence and noise regimes, but not pseudo-signal - the paper states that scope.",
+      "red_flags_to_avoid": [
+        "Heavy dependencies",
+        "No scope statement",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-013",
+      "domain": "rlvr_grpo",
+      "difficulty": "senior",
+      "interviewer_background": "ml_researcher",
+      "question": "How does cross-prompt mis-grouping resurrect dead prompts?",
+      "what_they_really_test": "Subtle batching bug.",
+      "direct_answer_30s": "If a group mixes rollouts from different prompts, success counts follow a Poisson-Binomial distribution whose variance includes the between-prompt variance of difficulties. A pool where every prompt is dead at 0 or 1 still has population variance 1/4, so groups show positive variance and nonzero advantages - 'endpoint resurrection' with nothing learnable.",
+      "steering_pivot": "In the audit, a group-integrity rate - the fraction of groups with more than one prompt hash - separates it perfectly, and it gates first, because inside mis-grouped batches advantage-reward correlation is perfect and would fool T3.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "Why does gate ordering matter?",
+      "knockout_answer": "Each test assumes the earlier failure modes are excluded. The decision tree goes cross-prompt, then endpoints, then dependence (T2 > 0.35), then pseudo-signal, then HEALTHY - and that order separated all states 16/16 on both seeds.",
+      "red_flags_to_avoid": [
+        "Not knowing what a group is",
+        "No ordering logic",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-014",
+      "domain": "rlvr_grpo",
+      "difficulty": "basic",
+      "interviewer_background": "hiring_manager",
+      "question": "What's the practical value of your RLVR research for a company?",
+      "what_they_really_test": "Business translation.",
+      "direct_answer_30s": "RL post-training is expensive. If a large fraction of prompts silently produce no gradient, you're paying for compute that teaches nothing - and the standard dashboards won't show it. rlvr-audit tells you which prompts are dead, why, and the fix, in a fraction of a second.",
+      "steering_pivot": "It flagged 6/6 dead runs where two recent methods said things were fine - that's compute you'd otherwise waste.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "How would you roll it out on a team?",
+      "knockout_answer": "Add hash and covariate logging to the rollout records, run the audit as a pre-step check, and alert when the dead fraction crosses a threshold, with the remedy in the alert. Low integration cost, immediate signal.",
+      "red_flags_to_avoid": [
+        "Too abstract",
+        "No cost framing",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-015",
+      "domain": "rlvr_grpo",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "Explain PPO's clipped objective.",
+      "what_they_really_test": "RL fundamentals.",
+      "direct_answer_30s": "PPO maximizes E[min(r_t A_t, clip(r_t, 1-eps, 1+eps) A_t)], where r_t is the probability ratio of new to old policy. Clipping removes the incentive to move the ratio beyond 1 +/- eps in the direction the advantage favors, giving trust-region-like stability without TRPO's second-order constraint. A value loss and entropy bonus are usually added.",
+      "steering_pivot": "GRPO keeps this clipped objective but drops the value network - which is why its advantage normalization becomes the single point of failure my paper audits.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "What replaces the value baseline in GRPO?",
+      "knockout_answer": "The group mean of rewards for the same prompt, with std normalization. It's an unbiased baseline when rollouts are i.i.d. - and that i.i.d. assumption is exactly what within-group dependence violates.",
+      "red_flags_to_avoid": [
+        "Getting the min/clip backwards",
+        "Saying PPO has no value function",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-016",
+      "domain": "rlvr_grpo",
+      "difficulty": "adversarial",
+      "interviewer_background": "ml_researcher",
+      "question": "Your paper has 37 runs and 4 theorems. Sounds like a lot of theory for a small empirical base.",
+      "what_they_really_test": "Research rigor pushback.",
+      "direct_answer_30s": "The theory is the point: each theorem is an exact distributional law - checked symbolically and by Monte Carlo within 4 standard errors - so it doesn't need thousands of runs to hold. The 37 runs are a verification campaign where every number traces to a logged script, and 9 earlier failed runs are documented in the companion report.",
+      "steering_pivot": "The adversarial test is what matters: on six replayed trajectory sets both competing heuristics reported restored signal on dead sets, and the triplet flagged 6/6 - in 0.22 s for 50 prompts.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "What's the weakest part of the paper?",
+      "knockout_answer": "T3 needs a recordable policy covariate; on fully opaque rollouts you only get the black-box variant, which can't detect pseudo-signal. And correlated verifier errors degrade the noise inversion from an exact estimate to bounds. Both are stated as limitations.",
+      "red_flags_to_avoid": [
+        "Defensiveness",
+        "Not knowing your own limitations",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-017",
+      "domain": "rlvr_grpo",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "SFT vs RL post-training - when do you use each?",
+      "what_they_really_test": "Strategy.",
+      "direct_answer_30s": "SFT imitates demonstrations - fast and stable, great for format and basic skills, but it copies the demonstrator's distribution. RL optimizes outcomes - it can exceed the data and fix specific failures, but it's unstable and needs a good reward. The usual recipe is SFT warm start, then preference optimization or RLVR.",
+      "steering_pivot": "Axiom's 13-variant matrix compares exactly that - SFT CoT, tool-integrated SFT, R1-distill warm start, ORPO, GRPO with rule rewards, process-reward bootstraps and MCTS - all under 2.2 GB of VRAM.",
+      "target_anchor": "Axiom platform (Qwen2.5-Math-1.5B, 4-bit QLoRA + GRPO/ORPO, 13 variants <= 2.2 GB VRAM)",
+      "anchor_id": "axiom_platform",
+      "invited_followup": "What did the matrix teach you?",
+      "knockout_answer": "That on a smoke set, format discipline and verification matter as much as the algorithm - six variants hit 1.0000 boxed_exact while MCTS-heavy ones lost format. And that's what pushed me into the gradient-death theory, since some GRPO runs were learning nothing.",
+      "red_flags_to_avoid": [
+        "Calling SFT 'RL'",
+        "Ignoring warm start",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-018",
+      "domain": "rlvr_grpo",
+      "difficulty": "senior",
+      "interviewer_background": "ml_researcher",
+      "question": "What's a process reward model and how does it relate to your work?",
+      "what_they_really_test": "PRMs and credit assignment.",
+      "direct_answer_30s": "A PRM scores intermediate reasoning steps instead of just the final answer, giving denser credit assignment. It's used for search guidance, like MCTS or best-of-n, and for RL. The risk is that the aggregator over step scores - min, mean or product - reshapes the reward distribution.",
+      "steering_pivot": "My paper's credit-assignment extension shows mean-pooling step credit gives exactly zero variance at constant credit; it's one of 37 logged runs behind the triplet that flagged 6/6 dead runs.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "So which aggregator should people use?",
+      "knockout_answer": "Choose it deliberately and audit it: the aggregator determines whether your group variance reflects real difficulty. In Axiom I used prm_bootstrap and mcts_prm_guided variants, and the audit tells you when a PRM is producing pseudo-signal.",
+      "red_flags_to_avoid": [
+        "Saying PRMs are strictly better",
+        "Ignoring aggregator effects",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-019",
+      "domain": "rlvr_grpo",
+      "difficulty": "basic",
+      "interviewer_background": "generalist_swe",
+      "question": "What is reward hacking? Give an example.",
+      "what_they_really_test": "Safety/robustness awareness.",
+      "direct_answer_30s": "Reward hacking is when the policy maximizes the reward signal without doing the intended task - exploiting verifier loopholes. In math RLVR, a classic one is producing outputs where a sloppy checker matches substrings, or gaming format rewards without being correct.",
+      "steering_pivot": "That's why Axiom's verifier is symbolic, not string-based: SymPy checks the boxed answer is mathematically equal to gold, which closes a whole class of loopholes.",
+      "target_anchor": "Axiom platform (Qwen2.5-Math-1.5B, 4-bit QLoRA + GRPO/ORPO, 13 variants <= 2.2 GB VRAM)",
+      "anchor_id": "axiom_platform",
+      "invited_followup": "Can a symbolic verifier still be hacked?",
+      "knockout_answer": "Yes - by multiple boxed answers, answers wrapped in ways the extractor mishandles, or expressions that time out simplify. So extraction is strict (one boxed answer), simplification has timeouts, and suspicious patterns are logged.",
+      "red_flags_to_avoid": [
+        "Thinking verifiers are unhackable",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-020",
+      "domain": "rlvr_grpo",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "What is Muon and why combine it with AdamW?",
+      "what_they_really_test": "Optimizer knowledge from Axiom.",
+      "direct_answer_30s": "Muon orthogonalizes the momentum update for 2D weight matrices - approximately, via Newton-Schulz iterations - so updates are well-conditioned across directions. It's designed for matrix parameters only. Embeddings, norms and scalar parameters don't fit that structure, so they stay on AdamW. Hence a hybrid optimizer.",
+      "steering_pivot": "Axiom uses exactly that hybrid inside the memory budget - one of the constraint-driven choices that let all 13 variants fit under 2.2 GB.",
+      "target_anchor": "Axiom platform (Qwen2.5-Math-1.5B, 4-bit QLoRA + GRPO/ORPO, 13 variants <= 2.2 GB VRAM)",
+      "anchor_id": "axiom_platform",
+      "invited_followup": "Did Muon matter with QLoRA?",
+      "knockout_answer": "Its role is in the custom small-GPT pretraining experiments, where full matrices are trained. With QLoRA, the trainable parameters are small adapters, so optimizer choice matters less for memory - I'd be clear about which setting each result came from.",
+      "red_flags_to_avoid": [
+        "Applying Muon to embeddings",
+        "Overclaiming its impact",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-021",
+      "domain": "rlvr_grpo",
+      "difficulty": "senior",
+      "interviewer_background": "ml_researcher",
+      "question": "How would you detect verifier label noise without ground truth?",
+      "what_they_really_test": "Advanced diagnostic reasoning.",
+      "direct_answer_30s": "Group statistics can't do it: under a symmetric flip channel, observed success p~ = eps + (1 - 2 eps)p has a count law identical to an honest prompt at difficulty p~. You need a rollout-level discriminator - correlation between advantages and a causal policy covariate, which attenuates by (1 - 2 eps) under flips. That's T3, and it inverts to an estimate of eps.",
+      "steering_pivot": "Then the remedy is concrete: odd-k majority re-verification shrinks eps 6.9x at k = 5 - that's from the rlvr-audit paper.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "Where does the 6.9x come from?",
+      "knockout_answer": "Majority vote over k independent verifications with flip rate eps errs only when more than half flip - a binomial tail. At the paper's operating point that tail is about 6.9x smaller than eps for k = 5. It assumes independent verifier errors; correlated errors only give bounds.",
+      "red_flags_to_avoid": [
+        "Saying you can detect noise from mean reward",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-022",
+      "domain": "rlvr_grpo",
+      "difficulty": "intermediate",
+      "interviewer_background": "recruiter",
+      "question": "Why did you do research alongside a full-time engineering job?",
+      "what_they_really_test": "Motivation and time management.",
+      "direct_answer_30s": "Because my engineering problems kept raising questions worth answering properly. Training small math models on my own GPU, some runs learned nothing, and I wanted to know why. Doing it carefully turned into a paper and an open-source tool.",
+      "steering_pivot": "The tool, rlvr-audit, checks 50 training prompts in 0.22 seconds and caught 6/6 broken runs that two recent published methods said were fine.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "How do you balance it with work?",
+      "knockout_answer": "Evenings and weekends, scoped tightly - every experiment is scripted and logged, so nothing depends on remembering what I did. The same habits make my work at Aptiv reproducible.",
+      "red_flags_to_avoid": [
+        "Implying research came before job duties",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-023",
+      "domain": "rlvr_grpo",
+      "difficulty": "adversarial",
+      "interviewer_background": "ml_researcher",
+      "question": "Isn't 'silent gradient death' just the known zero-variance problem with a new name?",
+      "what_they_really_test": "Novelty challenge.",
+      "direct_answer_30s": "The zero-variance symptom is known - DAPO-style filtering responds to it. What's new is showing that the symptom has at least five remedy-distinct causes, two of which produce nonzero variance that looks healthy, and that group statistics are provably blind to them. The contribution is the minimal diagnostic that separates them, proven minimal by ablation.",
+      "steering_pivot": "It's empirically sharp: a competitor read advantage CV 2.92 - 'healthy' - on a prompt with true accuracy exactly 0, and the triplet flagged it; it caught 6/6 dead runs.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "Which of the five surprised you most?",
+      "knockout_answer": "Within-group dependence: at full prefix reuse the std is identically zero at a learnable interior difficulty of about 0.7. It's an infrastructure optimization quietly destroying the training signal.",
+      "red_flags_to_avoid": [
+        "Defensiveness",
+        "Overclaiming 'nobody knew'",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-024",
+      "domain": "rlvr_grpo",
+      "difficulty": "basic",
+      "interviewer_background": "generalist_swe",
+      "question": "What is chain-of-thought and why does it help math reasoning?",
+      "what_they_really_test": "Basic LLM reasoning.",
+      "direct_answer_30s": "Chain-of-thought prompts or trains the model to write intermediate steps before the answer. It gives the model more computation per answer and lets it decompose problems, which improves multi-step tasks like math. In training, CoT data teaches the format.",
+      "steering_pivot": "In Axiom, sft_cot and reasoning-tagged sft_think variants sit next to tool-integrated reasoning, where the model calls local Python to compute - all evaluated by the SymPy harness.",
+      "target_anchor": "Axiom platform (Qwen2.5-Math-1.5B, 4-bit QLoRA + GRPO/ORPO, 13 variants <= 2.2 GB VRAM)",
+      "anchor_id": "axiom_platform",
+      "invited_followup": "Why tool-integrated reasoning?",
+      "knockout_answer": "Small models make arithmetic slips; letting them run Python for computation offloads the part they're bad at and keeps reasoning for structure. It's sandboxed local execution, with the final answer still checked symbolically.",
+      "red_flags_to_avoid": [
+        "Saying CoT guarantees correctness",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-025",
+      "domain": "rlvr_grpo",
+      "difficulty": "senior",
+      "interviewer_background": "ml_researcher",
+      "question": "How would you integrate rlvr-audit into a production GRPO pipeline?",
+      "what_they_really_test": "Applied research integration.",
+      "direct_answer_30s": "Log one trajectory hash and one policy-covariate bit per rollout alongside reward and prompt ID; run the audit on each batch before the optimizer step; route verdicts to actions: drop or reweight STARVED/SATURATED prompts, dedupe or widen sampling on DEPENDENCE_DEAD, re-verify on PSEUDO_SIGNAL, fix batching on CROSS_PROMPT_MISGROUP; and alert when the dead fraction crosses a threshold.",
+      "steering_pivot": "Cost is negligible - 50 prompts in 0.22 seconds, NumPy only - so it can gate every step.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "What would you monitor over a training run?",
+      "knockout_answer": "The dead fraction by verdict over time - a rising SATURATED share means the curriculum is mastered; rising DEPENDENCE_DEAD points to the sampler; PSEUDO_SIGNAL points to the verifier.",
+      "red_flags_to_avoid": [
+        "No action mapping",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    },
+    {
+      "id": "rlvr_grpo-026",
+      "domain": "rlvr_grpo",
+      "difficulty": "intermediate",
+      "interviewer_background": "generalist_swe",
+      "question": "How do you make RL experiments reproducible?",
+      "what_they_really_test": "Experimental hygiene.",
+      "direct_answer_30s": "Seed everything - Python, NumPy, torch, environment, sampler - log configs and code versions per run, save rollouts and metrics, and make every reported number come from a script over logged data. Expect nondeterminism from GPU kernels and report variance across seeds.",
+      "steering_pivot": "That's how the TMLR submission works: 37 runs, every number tracing to a logged script, and every theorem checked symbolically and by Monte Carlo within 4 standard errors.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "What's the Monte Carlo check?",
+      "knockout_answer": "Simulate the rollout process under the theorem's assumptions and verify the predicted quantity - for example E[T2] = rho - lands within 4 standard errors of the estimate.",
+      "red_flags_to_avoid": [
+        "Single seed",
+        "Hand-copied numbers",
+        "The TMLR paper is UNDER REVIEW - never say accepted/published",
+        "Axiom's boxed_exact / symbolic 1.0000 scores are small-sample smoke-suite numbers - never present them as GSM8K-full or SOTA",
+        "GRPO is critic-free: advantages come from group-normalized rewards, not a value network"
+      ]
+    }
+  ]
+}

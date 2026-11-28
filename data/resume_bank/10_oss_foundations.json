@@ -1,0 +1,541 @@
+{
+  "schema_version": 1,
+  "domain": "oss_foundations",
+  "title": "Open Source, Patents & Foundations",
+  "priority": 1.0,
+  "core_traps": [
+    "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+    "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+    "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+  ],
+  "questions": [
+    {
+      "id": "oss_foundations-001",
+      "domain": "oss_foundations",
+      "difficulty": "basic",
+      "interviewer_background": "generalist_swe",
+      "question": "Tell me about your scikit-learn contribution.",
+      "what_they_really_test": "Open-source credibility.",
+      "direct_answer_30s": "I got a Cython PR merged into scikit-learn - PR #33390 - addressing numerical stability and preserving signed dtypes, so an operation didn't silently change integer signedness or lose precision. scikit-learn's review is rigorous: tests, benchmarks and maintainer sign-off.",
+      "steering_pivot": "Numerical correctness is a thread through my work - the same mindset made my fdv tokenizer token-identical to Hugging Face and my radar replay match serial to 2.1e-11.",
+      "target_anchor": "Open source & foundations (scikit-learn PR #33390, GSoC '23, IEEE EEG, RNA2DNA patent)",
+      "anchor_id": "oss_foundations",
+      "invited_followup": "Why does signed dtype preservation matter?",
+      "knockout_answer": "If a function returns unsigned when the input was signed, negative values wrap around to huge positives - a silent, catastrophic bug downstream. Preserving the input dtype keeps the contract users expect, and the tests pin it.",
+      "red_flags_to_avoid": [
+        "Exaggerating the PR's scope",
+        "Claiming other merged PRs",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-002",
+      "domain": "oss_foundations",
+      "difficulty": "intermediate",
+      "interviewer_background": "systems_principal",
+      "question": "What is Cython and when would you use it?",
+      "what_they_really_test": "Tooling knowledge.",
+      "direct_answer_30s": "Cython is a superset of Python that compiles to C. With static type declarations - cdef and typed memoryviews - loops run at C speed and you can release the GIL with nogil. scikit-learn uses it for performance-critical inner loops. Use it when a hot loop can't be vectorized in NumPy and you want to stay in the Python ecosystem.",
+      "steering_pivot": "My PR #33390 worked in exactly that layer - typed Cython code where dtype handling has to be explicit.",
+      "target_anchor": "Open source & foundations (scikit-learn PR #33390, GSoC '23, IEEE EEG, RNA2DNA patent)",
+      "anchor_id": "oss_foundations",
+      "invited_followup": "Cython vs NumPy vectorization - which first?",
+      "knockout_answer": "Vectorize first - it's simpler and often enough; that's how I got 180x at Aptiv. Reach for Cython or C++ when the algorithm has data-dependent loops that don't vectorize.",
+      "red_flags_to_avoid": [
+        "Saying Cython is a separate language runtime",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-003",
+      "domain": "oss_foundations",
+      "difficulty": "basic",
+      "interviewer_background": "recruiter",
+      "question": "What is GSoC and what did you do?",
+      "what_they_really_test": "Program credibility.",
+      "direct_answer_30s": "Google Summer of Code is a competitive Google program where students work with open-source organizations over a summer under mentors. In 2023 I worked with Stratosphere Linux IPS - an open-source intrusion prevention system that uses machine learning on network traffic to detect malicious behavior.",
+      "steering_pivot": "It's where I learned to ship code to a real open-source community, which led to my merged scikit-learn PR later.",
+      "target_anchor": "Open source & foundations (scikit-learn PR #33390, GSoC '23, IEEE EEG, RNA2DNA patent)",
+      "anchor_id": "oss_foundations",
+      "invited_followup": "What did you build there?",
+      "knockout_answer": "Describe your specific GSoC deliverable precisely - module, feature, outcome - and keep it to what was merged or delivered.",
+      "red_flags_to_avoid": [
+        "Inflating the GSoC scope",
+        "Not knowing what Slips does",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-004",
+      "domain": "oss_foundations",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "Explain your IEEE EEG paper.",
+      "what_they_really_test": "Publication depth.",
+      "direct_answer_30s": "It's a peer-reviewed IEEE Xplore paper on recognising brain-wave patterns from EEG signals with recurrent networks - GRU and LSTM - for brain-computer interface applications. EEG is noisy, non-stationary time-series data, so recurrent models suit the temporal dependencies.",
+      "steering_pivot": "It's the start of my signal-processing thread - which later became 77 GHz radar perception at Aptiv, with occupancy-aware CFAR lifting weak-target detection to 75.4%.",
+      "target_anchor": "Aptiv radar features (occupancy-aware CFAR 0.24%->75.4%, ghost mis-association 75.5%->0%)",
+      "anchor_id": "radar_cfar_ghost",
+      "invited_followup": "GRU vs LSTM - what's the difference?",
+      "knockout_answer": "LSTM has input, forget and output gates plus a separate cell state; GRU merges them into update and reset gates with no separate cell, so it has fewer parameters and often trains faster with similar accuracy on modest sequence lengths.",
+      "red_flags_to_avoid": [
+        "Overclaiming clinical results",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-005",
+      "domain": "oss_foundations",
+      "difficulty": "intermediate",
+      "interviewer_background": "recruiter",
+      "question": "Tell me about your patent.",
+      "what_they_really_test": "Patent credibility.",
+      "direct_answer_30s": "RNA2DNA, registration SW-17655/2023, issued November 2023: an algorithm and web server that converts 3D single-stranded RNA structures into corresponding single-stranded DNA structures - a bioinformatics tool for structural modelling.",
+      "steering_pivot": "It shows I can take an algorithmic idea all the way to a protected, working tool - the same end-to-end habit behind fdv and ArchiMind.",
+      "target_anchor": "Open source & foundations (scikit-learn PR #33390, GSoC '23, IEEE EEG, RNA2DNA patent)",
+      "anchor_id": "oss_foundations",
+      "invited_followup": "What's the hard part of RNA to DNA conversion?",
+      "knockout_answer": "Beyond base substitution - uracil to thymine - the sugar differs (ribose vs deoxyribose, the 2'-OH), so 3D geometry must be adjusted consistently while preserving the structure. Keep the explanation at the level you can defend.",
+      "red_flags_to_avoid": [
+        "Overstating the patent's commercial use",
+        "Calling a software registration a utility patent if it isn't - state its exact type",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-006",
+      "domain": "oss_foundations",
+      "difficulty": "basic",
+      "interviewer_background": "recruiter",
+      "question": "Why are you doing Georgia Tech OMSCS?",
+      "what_they_really_test": "Motivation; the classic 'why OMSCS' question.",
+      "direct_answer_30s": "To formalize the ML foundations behind what I already do - rigorous coursework in machine learning, RL and theory - while staying hands-on in industry. It's part-time and online, so it compounds with my job instead of pausing it. Expected 2029.",
+      "steering_pivot": "My research already pushes into theory - my TMLR submission proves results about why GRPO training silently stops learning - and OMSCS deepens that base.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "Won't a master's distract you from work?",
+      "knockout_answer": "It's paced for working professionals, and the courses map directly onto my work - ML, RL, systems. I've already been doing research alongside a full-time job with every experiment scripted and logged, so the time management is proven.",
+      "red_flags_to_avoid": [
+        "Implying you'll leave for full-time study",
+        "Sounding like you're unhappy at work",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-007",
+      "domain": "oss_foundations",
+      "difficulty": "intermediate",
+      "interviewer_background": "generalist_swe",
+      "question": "What's your ONNX Runtime contribution exactly?",
+      "what_they_really_test": "Precision under scrutiny.",
+      "direct_answer_30s": "It's an active contribution track rather than a list of merged PRs: fdv uses ONNX Runtime 1.20 with MobileCLIP-S0, and every issue I hit becomes a repro-first issue, along with test work on CPU and INT8 quantization paths. I'm precise because my only verified merged PR is scikit-learn #33390.",
+      "steering_pivot": "The ORT work comes directly from fdv - hand-rolled tokenizer, SQLite vector cache, CPUID fallback - which is why the repros are real.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "What makes a good repro-first issue?",
+      "knockout_answer": "Minimal model and input, exact versions (ORT, OS, provider), expected vs actual output, and a script that runs in one command. Maintainers can act on it in minutes.",
+      "red_flags_to_avoid": [
+        "Claiming merged ORT PRs",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-008",
+      "domain": "oss_foundations",
+      "difficulty": "adversarial",
+      "interviewer_background": "systems_principal",
+      "question": "One merged PR isn't much open source.",
+      "what_they_really_test": "Pushback on OSS depth.",
+      "direct_answer_30s": "Agreed it's one merged PR - into scikit-learn, with a high review bar. I'd rather show one real merge than inflate. Around it: GSoC '23 with Stratosphere, my own open-source projects like fdv and ArchiMind, and the open-source rlvr-audit tool from my TMLR submission.",
+      "steering_pivot": "rlvr-audit is arguably my most useful open-source output - it audits 50 prompts in 0.22 s and caught 6/6 dead training runs that two recent methods missed.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "How do people use rlvr-audit?",
+      "knockout_answer": "It consumes rollout records - reward, trajectory hash, policy covariate, prompt ID - and returns a verdict per prompt with the remedy, as a pre-training check in RLVR pipelines.",
+      "red_flags_to_avoid": [
+        "Defensiveness",
+        "Inflating",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-009",
+      "domain": "oss_foundations",
+      "difficulty": "basic",
+      "interviewer_background": "hiring_manager",
+      "question": "What does open-source work say about you as a teammate?",
+      "what_they_really_test": "Collaboration via OSS.",
+      "direct_answer_30s": "That I can work with strangers asynchronously under strict review: write a clear PR, respond to feedback without ego, add tests and keep scope tight. scikit-learn's process for #33390 was exactly that.",
+      "steering_pivot": "It's the same discipline I bring to research - every claim tied to a test or a log.",
+      "target_anchor": "Open source & foundations (scikit-learn PR #33390, GSoC '23, IEEE EEG, RNA2DNA patent)",
+      "anchor_id": "oss_foundations",
+      "invited_followup": "Tell me about review feedback you disagreed with.",
+      "knockout_answer": "Use a real example: state the feedback, your reasoning, how you resolved it - usually by adding a test that settled the question - and what you learned.",
+      "red_flags_to_avoid": [
+        "Badmouthing maintainers",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-010",
+      "domain": "oss_foundations",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "What does Stratosphere Linux IPS do technically?",
+      "what_they_really_test": "Domain knowledge from GSoC.",
+      "direct_answer_30s": "Slips is a Python-based intrusion prevention system: it analyses network flows - from pcaps, Zeek logs or live interfaces - with behavioral models and ML detection modules, assigns threat evidence per IP over time windows, and can block offenders. It's modular, with detection modules communicating through Redis.",
+      "steering_pivot": "Security thinking stuck: ArchiMind validates repo URLs against SSRF and scrubs secrets, and its Tree-sitter CPG draws diagrams with zero LLM calls, so injected text can't rewrite the architecture.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "What's hard about ML for intrusion detection?",
+      "knockout_answer": "Extreme class imbalance, concept drift as attackers adapt, adversarial evasion and expensive false positives. Behavioral, time-windowed evidence helps more than per-packet classification.",
+      "red_flags_to_avoid": [
+        "Overstating your GSoC role",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-011",
+      "domain": "oss_foundations",
+      "difficulty": "senior",
+      "interviewer_background": "ml_researcher",
+      "question": "Numerical stability: give me examples and how you guard against them.",
+      "what_they_really_test": "Numerical maturity.",
+      "direct_answer_30s": "Classic issues: softmax overflow - subtract the max; log of near-zero - use log-sum-exp and log1p; catastrophic cancellation when subtracting nearly equal numbers; variance via the naive formula - use Welford; and covariance losing symmetry - use the Joseph form. Guard with dtype-aware tests, edge-case inputs and comparing against high-precision references.",
+      "steering_pivot": "These aren't hypothetical for me: scikit-learn #33390 was a numerical-stability fix, and my radar filter uses the Joseph form to stay positive semi-definite.",
+      "target_anchor": "Open source & foundations (scikit-learn PR #33390, GSoC '23, IEEE EEG, RNA2DNA patent)",
+      "anchor_id": "oss_foundations",
+      "invited_followup": "What's Welford's algorithm?",
+      "knockout_answer": "A single-pass, numerically stable running mean and variance: update the mean incrementally and accumulate M2 += (x - old_mean)(x - new_mean), avoiding the subtraction of two large sums.",
+      "red_flags_to_avoid": [
+        "No concrete examples",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-012",
+      "domain": "oss_foundations",
+      "difficulty": "basic",
+      "interviewer_background": "recruiter",
+      "question": "You have an electronics degree. Why software and ML?",
+      "what_they_really_test": "Background pivot.",
+      "direct_answer_30s": "Electronics and Communication gave me signals, systems and hardware - and ML and software are where those ideas scale. My path has been consistent: signal processing, then EEG deep learning, then automotive radar and AI systems.",
+      "steering_pivot": "It's why I'm comfortable from embedded C/C++ radar code all the way to LLM serving - at Aptiv I've done both.",
+      "target_anchor": "Aptiv radar features (occupancy-aware CFAR 0.24%->75.4%, ghost mis-association 75.5%->0%)",
+      "anchor_id": "radar_cfar_ghost",
+      "invited_followup": "Do you miss hardware?",
+      "knockout_answer": "I still touch it - radar DSP at work and a real robot arm in my research - so I get the best of both.",
+      "red_flags_to_avoid": [
+        "Sounding apologetic about the degree",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-013",
+      "domain": "oss_foundations",
+      "difficulty": "intermediate",
+      "interviewer_background": "recruiter",
+      "question": "What certifications do you have and do they matter?",
+      "what_they_really_test": "Credential framing.",
+      "direct_answer_30s": "NPTEL courses from IIT-KGP in Deep Learning, ML, NLP and Robotics, CEH-A, and IIT-Madras courses in Intro to ML and Applied NLP. They were structured foundations early on; today my work and research are the stronger evidence.",
+      "steering_pivot": "For example my TMLR submission on GRPO training failures, or the Aptiv LLM serving work - 85% runtime cut, zero OOMs.",
+      "target_anchor": "Aptiv multi-node LLM/VLM serving (85% runtime cut, zero OOM, 32k ctx)",
+      "anchor_id": "aptiv_llm_serving",
+      "invited_followup": "Which was most useful?",
+      "knockout_answer": "Deep Learning - it was my first rigorous pass through backprop and architectures, which I later rebuilt from scratch in NumPy.",
+      "red_flags_to_avoid": [
+        "Over-weighting certificates",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-014",
+      "domain": "oss_foundations",
+      "difficulty": "adversarial",
+      "interviewer_background": "hiring_manager",
+      "question": "Patents, IEEE paper, GSoC, manuscripts... are you spread too thin?",
+      "what_they_really_test": "Focus challenge.",
+      "direct_answer_30s": "They form a trajectory, not a scatter: signal processing (EEG), then systems (GSoC, scikit-learn), then perception and inference at Aptiv, then research on why training signals lie. The through-line is measuring carefully where standard metrics fail.",
+      "steering_pivot": "My focus for the role is ML systems and inference - where my strongest number is Aptiv's 85% runtime cut with zero OOMs.",
+      "target_anchor": "Aptiv multi-node LLM/VLM serving (85% runtime cut, zero OOM, 32k ctx)",
+      "anchor_id": "aptiv_llm_serving",
+      "invited_followup": "What would you drop if you had to?",
+      "knockout_answer": "Breadth projects - I'd keep the inference and post-training work, since that's where my depth and the role overlap.",
+      "red_flags_to_avoid": [
+        "Defensiveness",
+        "Listing everything again",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-015",
+      "domain": "oss_foundations",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "What did your EEG work teach you that transfers to today?",
+      "what_they_really_test": "Transfer learning of skills.",
+      "direct_answer_30s": "That data quality and evaluation design dominate model choice. EEG has subject variability, artifacts and small datasets, so leakage between train and test subjects can inflate results. You need subject-wise splits and honest baselines.",
+      "steering_pivot": "That's the root of my reproducibility habits - like the radar manuscripts' independent 50-seed reconstructions that report what didn't reproduce.",
+      "target_anchor": "Ghost Echoes -> Geometry manuscript (virtual aperture, RMSE 22.98 m -> 1.21 m)",
+      "anchor_id": "radar_virtual_aperture",
+      "invited_followup": "What's data leakage in time series?",
+      "knockout_answer": "Information from the test period or subject leaking into training - overlapping windows, normalization fitted on all data, or random splits of correlated samples. Use temporal or group-wise splits.",
+      "red_flags_to_avoid": [
+        "Random splits on time-series",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-016",
+      "domain": "oss_foundations",
+      "difficulty": "basic",
+      "interviewer_background": "generalist_swe",
+      "question": "How do you pick an open-source project to contribute to?",
+      "what_they_really_test": "OSS strategy.",
+      "direct_answer_30s": "Start from tools I use daily, where I hit real bugs, so repros are genuine; check that maintainers are responsive; begin with tests, docs or small fixes to learn the process; then take on substantive issues.",
+      "steering_pivot": "That's why ONNX Runtime is my current target - fdv runs on it, so every fdv bug is a real repro.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "Why not vLLM?",
+      "knockout_answer": "It's my second choice - meaningful contributions there need GPU hours I don't have on a 4 GB laptop, so I'm watch-only for now.",
+      "red_flags_to_avoid": [
+        "Random drive-by PRs",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-017",
+      "domain": "oss_foundations",
+      "difficulty": "senior",
+      "interviewer_background": "ml_researcher",
+      "question": "Explain how a GRU's gates work mathematically.",
+      "what_they_really_test": "Depth check on the paper's model.",
+      "direct_answer_30s": "Update gate z_t = sigmoid(W_z x_t + U_z h_{t-1}); reset gate r_t = sigmoid(W_r x_t + U_r h_{t-1}); candidate h~_t = tanh(W x_t + U (r_t * h_{t-1})); output h_t = (1 - z_t) * h_{t-1} + z_t * h~_t. The reset gate controls how much past state enters the candidate; the update gate interpolates old and new. The additive path eases vanishing gradients.",
+      "steering_pivot": "That's the model family in my IEEE EEG paper - and I later built recurrent and attention models from scratch in NumPy for my AI curriculum repo.",
+      "target_anchor": "Open source & foundations (scikit-learn PR #33390, GSoC '23, IEEE EEG, RNA2DNA patent)",
+      "anchor_id": "oss_foundations",
+      "invited_followup": "Why would attention beat GRUs on EEG today?",
+      "knockout_answer": "Attention captures long-range dependencies directly and parallelizes over time; with enough data, transformers usually win. With small EEG datasets, GRUs' inductive bias and fewer parameters can still be competitive.",
+      "red_flags_to_avoid": [
+        "Mixing up gate roles",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-018",
+      "domain": "oss_foundations",
+      "difficulty": "intermediate",
+      "interviewer_background": "hiring_manager",
+      "question": "What's a leadership example from outside work?",
+      "what_they_really_test": "Leadership signal.",
+      "direct_answer_30s": "As Vice Chair of IEEE Robotics and Automation Society at my college chapter, I ran IoT and Python workshops and mentored juniors - planning content, teaching hands-on, and following up on projects.",
+      "steering_pivot": "Teaching sharpened how I explain deep work simply - which is how I present things like my radar KPI fix that took F1 from 22% to 84%.",
+      "target_anchor": "Tracker-matching KPI re-architecture (gated Hungarian, F1 22.04% -> 84.24%)",
+      "anchor_id": "radar_f1_hungarian",
+      "invited_followup": "What did mentoring teach you?",
+      "knockout_answer": "That people learn by building, not slides - so I structure explanations around one working example, the same way I'd onboard a teammate.",
+      "red_flags_to_avoid": [
+        "No concrete outcome",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-019",
+      "domain": "oss_foundations",
+      "difficulty": "adversarial",
+      "interviewer_background": "recruiter",
+      "question": "Your manuscripts aren't accepted. Why list them?",
+      "what_they_really_test": "Status honesty.",
+      "direct_answer_30s": "Because they're real research with real results, and I label them accurately: the TMLR paper is under review, and the radar and robotics manuscripts are preprints or drafts. Each has reproducible artifacts. Listing work in progress, clearly labelled, is standard in research hiring.",
+      "steering_pivot": "And the numbers stand on their own - for example, the virtual-aperture method cut position error from 22.98 m to 1.21 m, reproduced in an independent 50-seed reconstruction.",
+      "target_anchor": "Ghost Echoes -> Geometry manuscript (virtual aperture, RMSE 22.98 m -> 1.21 m)",
+      "anchor_id": "radar_virtual_aperture",
+      "invited_followup": "When do you expect decisions?",
+      "knockout_answer": "Answer honestly with what you know about review timelines; don't speculate.",
+      "red_flags_to_avoid": [
+        "Implying acceptance",
+        "Defensiveness",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-020",
+      "domain": "oss_foundations",
+      "difficulty": "basic",
+      "interviewer_background": "generalist_swe",
+      "question": "How do you keep up with ML research?",
+      "what_they_really_test": "Learning habits.",
+      "direct_answer_30s": "Targeted: I follow the areas I work in - inference, post-training, perception - read papers when they affect a decision, and reproduce key ones in code. Implementing is how I check I understand.",
+      "steering_pivot": "That's literally how my TMLR submission started - reproducing GRPO behavior on a small GPU and finding where the standard diagnostics were blind.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "What paper changed how you work recently?",
+      "knockout_answer": "Pick one you can discuss deeply - for example DeepSeekMath's GRPO, which is the basis of your audit work.",
+      "red_flags_to_avoid": [
+        "Listing buzzwords",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-021",
+      "domain": "oss_foundations",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "Have you built ML fundamentals from scratch?",
+      "what_they_really_test": "Depth beyond libraries.",
+      "direct_answer_30s": "Yes - pure-NumPy backprop from a single neuron on AND/OR/XOR up to an architecture library, and an 8-season from-scratch curriculum: classic ML, CNNs, retrieval, agents, PPO from scratch, and DPO and GRPO for alignment, each with equations and tests.",
+      "steering_pivot": "That foundation is why I could prove things about GRPO's advantage normalization in my TMLR submission instead of only running it.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "What's the hardest thing to implement from scratch?",
+      "knockout_answer": "PPO - lots of small details matter: advantage normalization, value clipping, entropy bonus, learning-rate annealing. Getting it to match reference curves teaches you which details are load-bearing.",
+      "red_flags_to_avoid": [
+        "Claiming finished curriculum seasons that are in progress",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-022",
+      "domain": "oss_foundations",
+      "difficulty": "senior",
+      "interviewer_background": "systems_principal",
+      "question": "What's the most subtle bug you've fixed?",
+      "what_they_really_test": "Debugging depth.",
+      "direct_answer_30s": "Use a real one: in my Android audit tool, adb shell sh -c '...' split arguments so getprop ro.product.manufacturer dumped the whole property table - fixed by passing the remote command as a single string. Or the dtype issue in scikit-learn #33390.",
+      "steering_pivot": "Subtle bugs are usually contract bugs - dtype, ordering, lifetime. My radar replay certificate addresses exactly that class: tiny floating differences flipping discrete decisions.",
+      "target_anchor": "Parallel Certified Replay manuscript (Blelloch prefix-scan Kalman, 1,562x span cut)",
+      "anchor_id": "radar_blelloch",
+      "invited_followup": "How did the certificate prevent identity flips?",
+      "knockout_answer": "It requires every association decision's margin to exceed the induced perturbation in its test statistic - if so, all shards agree. It removed all 108 identity changes inside its guard region in the benchmark.",
+      "red_flags_to_avoid": [
+        "A bug you can't explain fully",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-023",
+      "domain": "oss_foundations",
+      "difficulty": "intermediate",
+      "interviewer_background": "generalist_swe",
+      "question": "Walk me through how you got a PR merged into a big project.",
+      "what_they_really_test": "OSS process.",
+      "direct_answer_30s": "Find an issue with clear acceptance criteria, reproduce it with a minimal case, read the contributing guide, write the fix with tests that fail before and pass after, run the full test suite and linters locally, open a focused PR that explains the why, and respond to review quickly with small follow-up commits.",
+      "steering_pivot": "That's exactly how scikit-learn PR #33390 went - a Cython change for numerical stability and signed-dtype preservation.",
+      "target_anchor": "Open source & foundations (scikit-learn PR #33390, GSoC '23, IEEE EEG, RNA2DNA patent)",
+      "anchor_id": "oss_foundations",
+      "invited_followup": "What did review change in your PR?",
+      "knockout_answer": "Describe the actual review feedback you received and how you addressed it - stick to what really happened.",
+      "red_flags_to_avoid": [
+        "Vague process",
+        "Claiming a smooth merge if it wasn't",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-024",
+      "domain": "oss_foundations",
+      "difficulty": "basic",
+      "interviewer_background": "recruiter",
+      "question": "What's an IEEE publication and why does it matter?",
+      "what_they_really_test": "Credential translation.",
+      "direct_answer_30s": "IEEE is the largest engineering professional organization, and IEEE Xplore is its peer-reviewed library. A paper there means independent experts reviewed the method and results before publication.",
+      "steering_pivot": "Mine applied deep learning to brain-wave signals; today the same signal-processing roots show up in my automotive radar work at Aptiv.",
+      "target_anchor": "Aptiv radar features (occupancy-aware CFAR 0.24%->75.4%, ghost mis-association 75.5%->0%)",
+      "anchor_id": "radar_cfar_ghost",
+      "invited_followup": "Is the radar work published too?",
+      "knockout_answer": "Not yet - those are four manuscripts in preprint or draft form, and I label them that way.",
+      "red_flags_to_avoid": [
+        "Implying radar papers are published",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-025",
+      "domain": "oss_foundations",
+      "difficulty": "senior",
+      "interviewer_background": "ml_researcher",
+      "question": "How would you contribute INT8 tests to ONNX Runtime?",
+      "what_they_really_test": "Concrete OSS plan.",
+      "direct_answer_30s": "Start from a real fdv case: quantize MobileCLIP-S0 components with ORT's quantization tools, compare INT8 versus FP32 outputs on fixed inputs, and if a CPU kernel path diverges beyond expected quantization error, reduce it to a minimal single-op model and file a repro-first issue. Then add a regression test in ORT's test suite for that op and quantization configuration.",
+      "steering_pivot": "It comes from a real workload - fdv's ONNX Runtime 1.20 pipeline with MobileCLIP-S0 512-d embeddings and an HF-identical tokenizer - which makes the issues credible.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "What tolerance defines a bug for INT8?",
+      "knockout_answer": "Compare against the expected quantization error bound for that op and scale - not FP32 equality - and against other execution providers on the same quantized model.",
+      "red_flags_to_avoid": [
+        "Claiming merged ORT changes",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    },
+    {
+      "id": "oss_foundations-026",
+      "domain": "oss_foundations",
+      "difficulty": "intermediate",
+      "interviewer_background": "hiring_manager",
+      "question": "How do you share knowledge with your team?",
+      "what_they_really_test": "Collaboration.",
+      "direct_answer_30s": "Written first: design docs, measured results and runbooks, plus diagrams. Then a short walkthrough for questions. For the Aptiv platform I wrote architecture documentation and a Draw.io integration pack so others could extend it without me.",
+      "steering_pivot": "Teaching habits go back to running IEEE RAS workshops - and the platform shipped with 135 tests, so the knowledge is executable too.",
+      "target_anchor": "Aptiv HPC tooling platform (Flask + ZeroMQ broker + SQLite + offline RAG, 135 tests)",
+      "anchor_id": "aptiv_hpc_platform",
+      "invited_followup": "How do you know docs are useful?",
+      "knockout_answer": "Someone new does a task using only the docs; wherever they get stuck is the next edit.",
+      "red_flags_to_avoid": [
+        "No artifacts",
+        "Only scikit-learn PR #33390 is a verified merged PR - never claim merged PRs into PyTorch/TF/llama.cpp/vLLM/ONNX Runtime",
+        "ONNX Runtime is a contribution track (repro-first issues, INT8/CPU tests via fdv) - say exactly that",
+        "OMSCS is in progress (expected 2029) - don't imply a completed degree"
+      ]
+    }
+  ]
+}

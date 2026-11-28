@@ -1,0 +1,542 @@
+{
+  "schema_version": 1,
+  "domain": "archimind",
+  "title": "ArchiMind Repo-to-Architecture Engine",
+  "priority": 1.0,
+  "core_traps": [
+    "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+    "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+    "Hackathon winner: event/date should be stated only as you can verify it"
+  ],
+  "questions": [
+    {
+      "id": "archimind-001",
+      "domain": "archimind",
+      "difficulty": "basic",
+      "interviewer_background": "generalist_swe",
+      "question": "What does ArchiMind do?",
+      "what_they_really_test": "Project pitch.",
+      "direct_answer_30s": "Paste a public GitHub URL and ArchiMind produces a chapter-wise architecture handbook, HLD and LLD Mermaid diagrams, and a chat interface over the code. It won a hackathon. Under the hood: 2-tier retrieval - file summaries, then AST code chunks - over ChromaDB with HNSW, plus a deterministic Tree-sitter Code Property Graph.",
+      "steering_pivot": "The part I'm proudest of: the CPG derives HLD, LLD, call-flow diagrams and a blast-radius tracer with zero LLM calls - Gemini only writes prose.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "Why avoid LLM calls for diagrams?",
+      "knockout_answer": "Structure - which function calls which, imports, class hierarchy - is computable exactly from the parse tree. An LLM would guess and sometimes hallucinate edges. So the graph is the source of truth; any LLM-drawn diagram must pass a Mermaid validator, or the deterministic diagram wins.",
+      "red_flags_to_avoid": [
+        "Claiming benchmark numbers at scale",
+        "Saying the LLM generates the call graph",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-002",
+      "domain": "archimind",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "Explain the 2-tier retrieval design.",
+      "what_they_really_test": "Retrieval architecture.",
+      "direct_answer_30s": "Tier 1 indexes one summary per file; Tier 2 indexes AST-level chunks - functions and classes - via LlamaIndex's CodeSplitter, with file path, language, function name, GitHub URL and line-range metadata. A query first retrieves over summaries to pick the relevant files, then retrieves chunks scoped to those files. LangGraph orchestrates the two steps.",
+      "steering_pivot": "The metadata makes every claim traceable to a file and line, and the diagrams come from a Tree-sitter CPG with zero LLM calls - that's what won the hackathon demo.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "What happens when a query spans many files?",
+      "knockout_answer": "Tier 1 returns several files and Tier 2 retrieves within each, so context stays file-grouped. For truly global questions - overall architecture - the CPG already has the structure, so the answer comes from the graph rather than retrieval.",
+      "red_flags_to_avoid": [
+        "Calling it 'two vector DBs'",
+        "No metadata mention",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-003",
+      "domain": "archimind",
+      "difficulty": "intermediate",
+      "interviewer_background": "systems_principal",
+      "question": "What's a Code Property Graph and how did you build it?",
+      "what_they_really_test": "Program analysis knowledge.",
+      "direct_answer_30s": "A CPG merges program structure into one graph: syntax (AST), control flow and data or call relationships. Mine uses Tree-sitter to parse source into ASTs, then extracts classes, methods, functions, imports and scoped call sites into a networkx graph. From that graph I derive HLD module views, LLD class views, call-flow sequences, three Clean-Architecture invariants and blast radius.",
+      "steering_pivot": "All deterministic - zero LLM calls - which is also why it runs on a Raspberry Pi ARM64.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "How do you resolve calls across files?",
+      "knockout_answer": "Scoped resolution: imports map names to modules, and call sites resolve against the imported and local scope. Dynamic dispatch and runtime-built calls can't be resolved statically, so those edges are marked unresolved rather than guessed.",
+      "red_flags_to_avoid": [
+        "Confusing CPG with an AST",
+        "Claiming full semantic resolution of dynamic languages",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-004",
+      "domain": "archimind",
+      "difficulty": "basic",
+      "interviewer_background": "recruiter",
+      "question": "What's ArchiMind in plain English?",
+      "what_they_really_test": "Non-technical pitch.",
+      "direct_answer_30s": "It's a tool that reads any public code project and writes the guidebook for it - diagrams of how the pieces fit and chapters explaining each part - in minutes. New engineers usually spend weeks figuring that out.",
+      "steering_pivot": "It won a hackathon, and I designed it so the diagrams come from actually analysing the code, not from an AI guessing.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "Who would use it?",
+      "knockout_answer": "Engineers joining a codebase, reviewers assessing an open-source dependency, or teams documenting legacy systems.",
+      "red_flags_to_avoid": [
+        "Jargon overload",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-005",
+      "domain": "archimind",
+      "difficulty": "senior",
+      "interviewer_background": "generalist_swe",
+      "question": "How does ingestion work without git clone?",
+      "what_they_really_test": "Practical engineering.",
+      "direct_answer_30s": "The worker streams the codeload.github.com tarball straight into memory - no clone - with hard caps: 60 MB total, 400 files, Python/TypeScript/JavaScript source only, 200 KB per file. That bounds memory and time, defends against huge or malicious repos, and avoids touching disk.",
+      "steering_pivot": "Those caps are what made Raspberry Pi ARM64 deployment viable alongside the deterministic CPG.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "What's the security concern with analysing arbitrary repos?",
+      "knockout_answer": "Zip-bomb-style archives, path traversal in tar entries, and prompt injection inside code comments reaching the LLM. Caps and in-memory extraction handle the first two; a guardrail and scrubber module and the deterministic CPG limit what injected text can influence.",
+      "red_flags_to_avoid": [
+        "Running untrusted code",
+        "No size limits",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-006",
+      "domain": "archimind",
+      "difficulty": "intermediate",
+      "interviewer_background": "generalist_swe",
+      "question": "Describe the request lifecycle in ArchiMind.",
+      "what_they_really_test": "Backend flow.",
+      "direct_answer_30s": "POST /api/analyze triggers a rate-limit check, writes an AnalysisLog, and spawns a worker.py subprocess. The worker runs an 8-stage pipeline with progress percentages: ingest, parse and CPG, summarize, chunk and index, retrieve, generate, validate, persist. The client polls GET /api/status. Authenticated users get /api/history; chat goes to POST /api/chat.",
+      "steering_pivot": "It's the same front-door-plus-worker pattern as my Aptiv HPC platform, at hackathon scale.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "Why a subprocess instead of a thread?",
+      "knockout_answer": "Isolation: parsing and LLM calls are heavy and failure-prone, and a crash or memory spike shouldn't take down the web server. A subprocess also sidesteps the GIL for CPU-bound parsing.",
+      "red_flags_to_avoid": [
+        "Doing heavy work in the request handler",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-007",
+      "domain": "archimind",
+      "difficulty": "intermediate",
+      "interviewer_background": "systems_principal",
+      "question": "How did you deploy on Raspberry Pi ARM64?",
+      "what_they_really_test": "Edge deployment.",
+      "direct_answer_30s": "Multi-stage Docker: a builder stage compiles native dependencies such as tree-sitter grammars, and a slim runtime stage copies artifacts. Built for linux/arm64 with buildx, pushed to Docker Hub, and run with a Pi-specific compose file and Gunicorn. LLM generation is remote via Gemini; parsing, CPG and serving run on the Pi.",
+      "steering_pivot": "Because diagrams come from the deterministic CPG, the Pi does the real work - no local LLM needed.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "What were the Pi's limits?",
+      "knockout_answer": "Memory and native-wheel availability. Ingestion caps keep memory bounded, and building grammars from source in the builder stage solved missing ARM wheels.",
+      "red_flags_to_avoid": [
+        "Claiming a local LLM on the Pi",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-008",
+      "domain": "archimind",
+      "difficulty": "senior",
+      "interviewer_background": "ml_researcher",
+      "question": "How do you evaluate the quality of generated architecture docs?",
+      "what_they_really_test": "Evaluation for generative output.",
+      "direct_answer_30s": "Split into verifiable and subjective. Verifiable: diagrams must parse (the Mermaid validator) and every edge must exist in the CPG - checkable automatically. Claims in prose should cite files and lines from chunk metadata. Subjective: readability and usefulness, judged against fixture repos.",
+      "steering_pivot": "The fixtures are three real OSS codebases pre-baked to JSON - PyTorch, OpenClaw and Requests - so the demo and regression checks run with zero network.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "What's the eval-optimizer in the orchestration layer?",
+      "knockout_answer": "A loop that checks a generated artifact against validators - diagram parses, edges exist - and regenerates or falls back to the deterministic version on failure, rather than shipping unvalidated output.",
+      "red_flags_to_avoid": [
+        "Claiming quantitative benchmark scores you don't have",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-009",
+      "domain": "archimind",
+      "difficulty": "adversarial",
+      "interviewer_background": "generalist_swe",
+      "question": "Isn't this just a wrapper around Gemini?",
+      "what_they_really_test": "Wrapper accusation.",
+      "direct_answer_30s": "No - that's the design point. The core is deterministic: Tree-sitter parsing into a Code Property Graph that produces HLD, LLD, call-flow diagrams, invariants and blast radius with zero LLM calls. Retrieval is 2-tier with AST chunks and HNSW. Gemini is optional garnish for prose, and any LLM diagram has to pass a validator or the deterministic one wins.",
+      "steering_pivot": "You could unplug Gemini and still get correct diagrams - that's the opposite of a wrapper.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "So why use an LLM at all?",
+      "knockout_answer": "For what graphs can't do: explaining intent in natural language, summarizing files and answering conversational questions grounded by retrieval. Structure from the graph, narrative from the model.",
+      "red_flags_to_avoid": [
+        "Defensiveness",
+        "Overclaiming the LLM's role",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-010",
+      "domain": "archimind",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "Why ChromaDB with HNSW locally and Pinecone in production?",
+      "what_they_really_test": "Vector-store trade-offs.",
+      "direct_answer_30s": "ChromaDB is embedded - zero ops, runs in-process, persistent on disk with an HNSW index - ideal for local development and the Pi. Pinecone is managed, scales horizontally and handles multi-tenant indexes without me operating it, which suits hosted production. A VectorStoreService abstraction lets the same code target either.",
+      "steering_pivot": "Same principle as fdv's choice of exact SQLite cosine: pick the index for the scale you actually have.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "What HNSW parameters would you tune?",
+      "knockout_answer": "ef_search for recall vs latency per query, M for graph connectivity and memory, and ef_construction for build quality. For repo-scale indexes, the defaults are usually fine; I'd tune ef_search if recall@k on a labelled query set was low.",
+      "red_flags_to_avoid": [
+        "Not knowing HNSW is approximate",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-011",
+      "domain": "archimind",
+      "difficulty": "senior",
+      "interviewer_background": "systems_principal",
+      "question": "Explain the blast-radius tracer and Clean-Architecture invariants.",
+      "what_they_really_test": "Governance features.",
+      "direct_answer_30s": "Blast radius: given a function or module, walk reverse call and import edges in the CPG to list everything that transitively depends on it - what could break if you change it. The invariants check dependency direction rules - for example, inner domain layers must not import outer frameworks - and report violations as graph edges.",
+      "steering_pivot": "Both are pure graph queries - zero LLM calls - so they're exact and cheap.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "What's the onboarding challenge feature?",
+      "knockout_answer": "It mines untested seams - functions with many dependents but no test coverage edges - and proposes them as a first task for a new contributor: high learning value, real impact.",
+      "red_flags_to_avoid": [
+        "Saying the LLM decides architecture violations",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-012",
+      "domain": "archimind",
+      "difficulty": "basic",
+      "interviewer_background": "hiring_manager",
+      "question": "What did winning the hackathon teach you?",
+      "what_they_really_test": "Behavioral.",
+      "direct_answer_30s": "To scope ruthlessly around one wow moment and make it reliable. The wow was 'paste a URL, get diagrams'; reliability came from making the diagrams deterministic, so the demo couldn't hallucinate in front of judges. Pre-baked fixtures meant the demo worked even with bad Wi-Fi.",
+      "steering_pivot": "Then I kept going after the hackathon - auth, history APIs, rate limits, CSP headers and Raspberry Pi ARM64 deployment.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "What would you build next?",
+      "knockout_answer": "Support for more languages via additional Tree-sitter grammars, and incremental re-analysis on new commits so the handbook stays current.",
+      "red_flags_to_avoid": [
+        "Claiming users or scale you can't verify",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-013",
+      "domain": "archimind",
+      "difficulty": "intermediate",
+      "interviewer_background": "generalist_swe",
+      "question": "How did you secure the ArchiMind web app?",
+      "what_they_really_test": "Web security basics.",
+      "direct_answer_30s": "Google OAuth via Authlib with Flask-Login sessions, rate limits per user and anonymous caps (default 5), CSP and security headers, input validation on repo URLs (GitHub only), ingestion caps, and a scrubber that strips secrets from content before it reaches storage or the LLM.",
+      "steering_pivot": "Plus the structural defense: diagrams come from the deterministic Tree-sitter CPG with zero LLM calls, so prompt-injected text can't change the architecture output.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "Why validate the URL so strictly?",
+      "knockout_answer": "To prevent SSRF - letting a user make the server fetch internal URLs. Only github.com/owner/repo patterns are accepted, and the fetch goes to codeload.github.com.",
+      "red_flags_to_avoid": [
+        "No rate limits",
+        "Fetching arbitrary URLs",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-014",
+      "domain": "archimind",
+      "difficulty": "senior",
+      "interviewer_background": "ml_researcher",
+      "question": "How does AST-based chunking beat fixed-size chunking for code?",
+      "what_they_really_test": "Chunking depth.",
+      "direct_answer_30s": "Fixed-size chunks split functions mid-body, so embeddings mix fragments and retrieval returns half a function. AST chunks align with semantic units - a whole function or class - so each embedding represents one concept, and metadata like the function name helps identifier matching. Very long functions get sub-split at statement boundaries.",
+      "steering_pivot": "That's the Tier-2 design in ArchiMind - LlamaIndex CodeSplitter per function and class - and my research suite benchmarked fixed vs recursive vs semantic chunkers with NDCG and MRR.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "What did the chunking benchmark show?",
+      "knockout_answer": "Structure-aware chunking was more robust than fixed windows, and hybrid retrieval helped on identifier-heavy queries. The general lesson: measure on your own corpus - no universal winner.",
+      "red_flags_to_avoid": [
+        "Claiming numbers you didn't measure",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-015",
+      "domain": "archimind",
+      "difficulty": "adversarial",
+      "interviewer_background": "systems_principal",
+      "question": "Tree-sitter can't resolve types in Python. Your call graph is wrong.",
+      "what_they_really_test": "Technical pushback.",
+      "direct_answer_30s": "It's incomplete, not wrong - and the distinction matters. Tree-sitter gives exact syntax; call resolution is scoped and static, so dynamic dispatch, monkey-patching and runtime imports can't be resolved. I mark unresolved edges explicitly rather than guessing, so every drawn edge is backed by syntax.",
+      "steering_pivot": "Same honesty principle as the LLM path: every edge must exist in the Tree-sitter CPG, and the Mermaid validator lets the deterministic diagram - built with zero LLM calls - win.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "How would you improve resolution?",
+      "knockout_answer": "Add type information from a type checker like Pyright or from type hints, or a light runtime trace on the test suite to observe actual calls - then merge observed edges with static ones, labelled by source.",
+      "red_flags_to_avoid": [
+        "Defensiveness",
+        "Claiming perfect resolution",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-016",
+      "domain": "archimind",
+      "difficulty": "intermediate",
+      "interviewer_background": "generalist_swe",
+      "question": "How do you persist analyses and serve history?",
+      "what_they_really_test": "Data layer.",
+      "direct_answer_30s": "SQLAlchemy 2.0 models - SQLite in dev, PostgreSQL via Supabase in prod - store analysis logs, status and results per user and repo. A status file tracks in-flight progress. /api/history and /api/history/<repo_id> return a user's past analyses, so re-opening is instant and doesn't re-run the pipeline.",
+      "steering_pivot": "There's also a SQLite cache and golden repos, and since the Tree-sitter CPG makes the diagrams with zero LLM calls, repeated analyses are cheap even on a Raspberry Pi ARM64.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "When would you invalidate the cache?",
+      "knockout_answer": "On a new commit SHA for the repo, or a pipeline version bump, since output depends on both. Key the cache by (repo, commit, pipeline version).",
+      "red_flags_to_avoid": [
+        "No cache invalidation strategy",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-017",
+      "domain": "archimind",
+      "difficulty": "basic",
+      "interviewer_background": "generalist_swe",
+      "question": "Why Flask and not Django or FastAPI for ArchiMind?",
+      "what_they_really_test": "Framework choice.",
+      "direct_answer_30s": "Flask is lightweight and fast to build with at a hackathon, has mature OAuth and login extensions, and the heavy work runs in a worker subprocess, so async request handling wasn't the bottleneck. Django would add an admin and ORM I didn't need; FastAPI would help with typed schemas and async.",
+      "steering_pivot": "The bottleneck was the analysis pipeline - which is why the core is the deterministic CPG.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "What's the production server setup?",
+      "knockout_answer": "Gunicorn workers behind the container entrypoint, with health checks in compose, and the worker subprocess for analyses.",
+      "red_flags_to_avoid": [
+        "Framework tribalism",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-018",
+      "domain": "archimind",
+      "difficulty": "senior",
+      "interviewer_background": "ml_researcher",
+      "question": "How would you add conversational Q&A over a repo without hallucination?",
+      "what_they_really_test": "Grounded chat design.",
+      "direct_answer_30s": "Route the question: structural questions such as 'what calls X' or 'what depends on Y' go to CPG graph queries with exact answers; explanatory questions go to 2-tier retrieval with chunk citations; the LLM answers only from retrieved context and cites file and line ranges, refusing when retrieval confidence is low.",
+      "steering_pivot": "That's how /api/chat works in ArchiMind - graph for facts, retrieval plus LLM for explanations.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "How do you classify the question type?",
+      "knockout_answer": "A lightweight classifier or rules on intent patterns, with fallback to retrieval. Misrouting a structural question to retrieval still yields a grounded answer, just less exact.",
+      "red_flags_to_avoid": [
+        "Pure LLM chat with no grounding",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-019",
+      "domain": "archimind",
+      "difficulty": "intermediate",
+      "interviewer_background": "recruiter",
+      "question": "What role did you play in the hackathon team?",
+      "what_they_really_test": "Ownership clarity.",
+      "direct_answer_30s": "I owned the architecture and the core pipeline - the retrieval design, the deterministic CPG and the deployment - and I kept developing it after the event. (Adjust this to your actual split with teammates; never inflate it.)",
+      "steering_pivot": "The choice I'd highlight: diagrams from a deterministic Tree-sitter CPG with zero LLM calls, so the hackathon demo couldn't hallucinate - that reliability is what won.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "What happened after the hackathon?",
+      "knockout_answer": "I kept maintaining it: OAuth, history APIs, rate limits, security headers, fixtures, and a multi-stage Docker deployment verified on Raspberry Pi ARM64.",
+      "red_flags_to_avoid": [
+        "Inflating your role",
+        "Vague 'we did'",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-020",
+      "domain": "archimind",
+      "difficulty": "adversarial",
+      "interviewer_background": "ml_researcher",
+      "question": "Gemini API isn't offline. Doesn't that contradict your local-first story?",
+      "what_they_really_test": "Consistency challenge.",
+      "direct_answer_30s": "Different projects, different constraints. fdv and the Aptiv RAG assistant are offline because their data demands it. ArchiMind analyses public repos, so a hosted LLM is acceptable - and it's optional: the deterministic CPG produces diagrams with zero LLM calls, and Gemini only adds prose.",
+      "steering_pivot": "Pick the deployment by data sensitivity - and keep the critical path deterministic.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "Could you swap Gemini for a local model?",
+      "knockout_answer": "Yes - generation sits behind a service interface, so llama.cpp serving a small quantized model would work, trading prose quality for full offline operation.",
+      "red_flags_to_avoid": [
+        "Defensiveness",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-021",
+      "domain": "archimind",
+      "difficulty": "intermediate",
+      "interviewer_background": "systems_principal",
+      "question": "How do you handle long-running analysis progress reporting?",
+      "what_they_really_test": "UX + backend.",
+      "direct_answer_30s": "The worker updates a status record at each of its 8 stages with a progress percentage and stage name; the client polls /api/status. On failure, the stage and error are recorded, so the UI shows where it failed instead of spinning forever.",
+      "steering_pivot": "It's the durable-status pattern I also used in the Aptiv broker - and in ArchiMind the CPG stages are deterministic Tree-sitter passes with zero LLM calls, so progress is predictable even on a Raspberry Pi ARM64.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "Why polling instead of WebSockets?",
+      "knockout_answer": "Simplicity and robustness behind proxies at hackathon pace - polling every couple of seconds is cheap at this scale. For many concurrent users I'd move to Server-Sent Events.",
+      "red_flags_to_avoid": [
+        "No failure state in progress",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-022",
+      "domain": "archimind",
+      "difficulty": "senior",
+      "interviewer_background": "generalist_swe",
+      "question": "What would break first if 1,000 people analysed repos at once?",
+      "what_they_really_test": "Scaling analysis.",
+      "direct_answer_30s": "Worker capacity and LLM rate limits. Subprocess-per-request would exhaust CPU and memory, and Gemini quotas would throttle. Fixes: a job queue with a fixed worker pool and backpressure, caching by repo and commit, deterministic output first with LLM prose generated lazily, and per-user rate limits.",
+      "steering_pivot": "The deterministic CPG is the scaling ace: diagrams need no LLM, so the expensive part is optional.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "And the database?",
+      "knockout_answer": "Postgres via Supabase handles that write rate fine; the hot path is reads of cached results, so add an index on (repo, commit) and HTTP caching for public results.",
+      "red_flags_to_avoid": [
+        "Claiming it already handles that load",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-023",
+      "domain": "archimind",
+      "difficulty": "basic",
+      "interviewer_background": "generalist_swe",
+      "question": "What's Mermaid and why generate diagrams in it?",
+      "what_they_really_test": "Tooling.",
+      "direct_answer_30s": "Mermaid is a text-based diagram language - flowcharts, sequence and class diagrams - rendered in Markdown viewers including GitHub. Text diagrams are diffable, versionable and easy to generate programmatically from a graph.",
+      "steering_pivot": "In ArchiMind, generating Mermaid from the CPG means diagrams are both deterministic and validated - a Mermaid validator gates any LLM-drawn version.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "What does the validator catch?",
+      "knockout_answer": "Syntax errors that would fail to render, and references to nodes that don't exist in the CPG - so a diagram can't show a component the code doesn't have.",
+      "red_flags_to_avoid": [
+        "Nothing major",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-024",
+      "domain": "archimind",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "What are the trade-offs of using Gemini versus an open model in ArchiMind?",
+      "what_they_really_test": "Model choice trade-offs.",
+      "direct_answer_30s": "Gemini gives strong long-context generation with no hosting cost or GPU, which suits a Pi deployment; the costs are API dependence, rate limits and sending code to a third party - acceptable for public repos. An open model via llama.cpp gives offline operation and control but needs hardware and gives weaker prose at small sizes.",
+      "steering_pivot": "Because the deterministic CPG produces the diagrams with zero LLM calls, the choice only affects prose quality - not correctness.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "How do you handle Gemini outages?",
+      "knockout_answer": "Degrade gracefully: deterministic handbook and diagrams still render, prose sections show the CPG-derived structure, and LLM generation retries later.",
+      "red_flags_to_avoid": [
+        "Hard dependency on the LLM",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-025",
+      "domain": "archimind",
+      "difficulty": "senior",
+      "interviewer_background": "generalist_swe",
+      "question": "How did you structure ArchiMind's codebase?",
+      "what_they_really_test": "Code organization.",
+      "direct_answer_30s": "By responsibility: app.py for routes, auth and dispatch; worker.py for the pipeline; services.py with RepositoryService, VectorStoreService and DocumentationService; and src/ packages for ingestion, the CPG, orchestration, governance (blast radius and invariants), security (guardrail and scrubber), storage (SQLite cache and golden repos) and agentic code. Tests with pytest and coverage, scripts for build, smoke test and Pi deploy.",
+      "steering_pivot": "The governance package is pure graph code over the Tree-sitter CPG - zero LLM calls - which is why it's the most testable part.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "What's the hardest module to test?",
+      "knockout_answer": "Orchestration, because it mixes LLM calls and retrieval - so it's tested with recorded fixtures and the deterministic fallback path, not live API calls.",
+      "red_flags_to_avoid": [
+        "One giant file",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    },
+    {
+      "id": "archimind-026",
+      "domain": "archimind",
+      "difficulty": "adversarial",
+      "interviewer_background": "hiring_manager",
+      "question": "Hackathon projects are throwaway. Why is ArchiMind relevant to a real job?",
+      "what_they_really_test": "Relevance challenge.",
+      "direct_answer_30s": "Most are, which is why I kept going after the event: authentication, rate limits, security headers, history APIs, fixtures for zero-network demos, tests, and a multi-stage Docker deployment verified on Raspberry Pi ARM64. It's a small production system.",
+      "steering_pivot": "And the core idea is a production pattern: compute what you can deterministically - the Tree-sitter CPG - and use the LLM only where judgment is needed.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "Would you build it the same way at work?",
+      "knockout_answer": "The same split, yes - with a job queue and caching by commit for scale.",
+      "red_flags_to_avoid": [
+        "Defensiveness",
+        "Overclaiming users",
+        "No at-scale benchmark numbers, no multi-repo cross-analysis, no IDE plugin - do not claim them",
+        "The deterministic CPG path makes diagrams with ZERO LLM calls; Gemini is optional prose garnish",
+        "Hackathon winner: event/date should be stated only as you can verify it"
+      ]
+    }
+  ]
+}

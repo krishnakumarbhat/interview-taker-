@@ -1,0 +1,547 @@
+{
+  "schema_version": 1,
+  "domain": "recruiter_curveballs",
+  "title": "Non-Specialist / Cross-Background Recruiter & Hiring Manager Curveballs",
+  "priority": 1.0,
+  "core_traps": [
+    "Answer the actual question in the first sentence - never dodge into a monologue",
+    "One number per answer for non-specialists; translate jargon into outcomes",
+    "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+  ],
+  "questions": [
+    {
+      "id": "recruiter_curveballs-001",
+      "domain": "recruiter_curveballs",
+      "difficulty": "basic",
+      "interviewer_background": "recruiter",
+      "question": "Tell me about yourself.",
+      "what_they_really_test": "Structured self-pitch in 60 seconds.",
+      "direct_answer_30s": "I'm an ML and AI systems engineer with about three years at Aptiv. I work across the stack - from embedded C/C++ radar perception to running large language models efficiently on computing clusters. Outside work I do research on why AI training silently fails, with a paper under review at TMLR, and I build tools like fdv, an on-device AI search engine.",
+      "steering_pivot": "The result I'd lead with: I cut our language-model processing time by 85% and eliminated the out-of-memory crashes on our clusters.",
+      "target_anchor": "Aptiv multi-node LLM/VLM serving (85% runtime cut, zero OOM, 32k ctx)",
+      "anchor_id": "aptiv_llm_serving",
+      "invited_followup": "How did you do that?",
+      "knockout_answer": "Mostly by shrinking what the models keep in memory - compressing their numbers (quantization) and their working memory for long inputs - and splitting work between CPUs and GPUs. Same hardware, faster and reliable.",
+      "red_flags_to_avoid": [
+        "Reciting the resume chronologically",
+        "Running over 90 seconds",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-002",
+      "domain": "recruiter_curveballs",
+      "difficulty": "basic",
+      "interviewer_background": "recruiter",
+      "question": "Why do you want to leave Aptiv?",
+      "what_they_really_test": "Motivation without negativity.",
+      "direct_answer_30s": "I've had great scope at Aptiv - radar perception, LLM serving, a platform I architected. I'm looking for a role where ML systems and inference are the core product, with a team pushing that frontier at scale. It's about growth, not leaving something bad.",
+      "steering_pivot": "The work I want more of is the kind that gave our clusters an 85% runtime cut with zero OOMs - that's what I'd bring on day one.",
+      "target_anchor": "Aptiv multi-node LLM/VLM serving (85% runtime cut, zero OOM, 32k ctx)",
+      "anchor_id": "aptiv_llm_serving",
+      "invited_followup": "What would make you stay?",
+      "knockout_answer": "Answer honestly - typically scope in inference and ML systems; keep it positive and don't use it as a negotiation threat.",
+      "red_flags_to_avoid": [
+        "Badmouthing employer",
+        "Saying 'money' first",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-003",
+      "domain": "recruiter_curveballs",
+      "difficulty": "basic",
+      "interviewer_background": "recruiter",
+      "question": "Why should we hire you?",
+      "what_they_really_test": "Fit + proof.",
+      "direct_answer_30s": "Three things: I ship end-to-end - from C++ and embedded code to Python platforms; I measure before I optimize, so my claims hold up; and I've already done the core of this role - making ML systems fast and reliable on real hardware.",
+      "steering_pivot": "Proof: 85% runtime cut and zero OOMs on LLM inference, and a reporting pipeline taken from 3 hours to under a minute.",
+      "target_anchor": "Aptiv KPI vectorization (O(n^3)->O(n), 3 h -> <1 min, ~180x)",
+      "anchor_id": "aptiv_kpi_vectorization",
+      "invited_followup": "Which of those is most relevant here?",
+      "knockout_answer": "Tie it to the job description: for inference roles, the LLM serving work; for platform roles, the vectorization and HPC platform.",
+      "red_flags_to_avoid": [
+        "Generic adjectives without evidence",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-004",
+      "domain": "recruiter_curveballs",
+      "difficulty": "intermediate",
+      "interviewer_background": "recruiter",
+      "question": "What are your salary expectations?",
+      "what_they_really_test": "Negotiation basics.",
+      "direct_answer_30s": "Based on my research for this level and location and my scope, I'm targeting a range of [your researched range], and I'm flexible depending on the overall package and the role's scope. Could you share the band for this position?",
+      "steering_pivot": "And I'd anchor value, not need: the scope I bring - like the LLM serving work with an 85% runtime cut - is the kind of impact the senior end of the band pays for.",
+      "target_anchor": "Aptiv multi-node LLM/VLM serving (85% runtime cut, zero OOM, 32k ctx)",
+      "anchor_id": "aptiv_llm_serving",
+      "invited_followup": "That's above our range.",
+      "knockout_answer": "Ask what flexibility exists in base, bonus, equity or level, and whether the role could be leveled to match scope; restate enthusiasm. Don't accept or reject on the spot.",
+      "red_flags_to_avoid": [
+        "Giving a number with no research",
+        "Undercutting yourself",
+        "Lying about current pay",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-005",
+      "domain": "recruiter_curveballs",
+      "difficulty": "basic",
+      "interviewer_background": "hiring_manager",
+      "question": "Explain your most complex project to me like I'm not an engineer.",
+      "what_they_really_test": "Translation skill.",
+      "direct_answer_30s": "AI models learn by trying many answers and reinforcing the good ones. I discovered that sometimes training looks fine on dashboards but the model is learning nothing - and there are five different reasons why, each with a different fix. I built a quick checkup that names the reason.",
+      "steering_pivot": "It catches problems in under a quarter of a second, and in testing it flagged all 6 broken training runs that two recent methods said were fine.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "Why does that matter to a business?",
+      "knockout_answer": "Training runs are expensive. Spotting dead runs early saves compute and weeks of engineers chasing the wrong fix.",
+      "red_flags_to_avoid": [
+        "Jargon",
+        "Losing the listener",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-006",
+      "domain": "recruiter_curveballs",
+      "difficulty": "intermediate",
+      "interviewer_background": "hiring_manager",
+      "question": "Tell me about a time you failed.",
+      "what_they_really_test": "Self-awareness and learning.",
+      "direct_answer_30s": "In my robotics research I fine-tuned a vision-language-action model - its training loss halved, I assumed it was working, and it scored zero on the benchmark. I'd trusted the wrong metric. I stopped, investigated, and found it was structural: a smooth training loss can't capture the on/off nature of friction at contact.",
+      "steering_pivot": "That failure became a paper, and a redesign that registers the object before contact succeeded in 1002 of 1002 simulated trials versus 153 without.",
+      "target_anchor": "Project Aegis 'Registering Before Contact' (1002/1002 vs 153/1002)",
+      "anchor_id": "aegis_registration",
+      "invited_followup": "What do you do differently now?",
+      "knockout_answer": "I define the success metric before training and check it early - rollouts, not loss. Same principle at work: I changed Aptiv's tracking scorecard because it was mismeasuring.",
+      "red_flags_to_avoid": [
+        "A fake failure ('I work too hard')",
+        "Blaming others",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-007",
+      "domain": "recruiter_curveballs",
+      "difficulty": "intermediate",
+      "interviewer_background": "hiring_manager",
+      "question": "Tell me about a disagreement with a colleague.",
+      "what_they_really_test": "Conflict handling.",
+      "direct_answer_30s": "Use a real case with this structure: the disagreement in one line, how you made it about evidence - you proposed a test or measurement both sides accepted - the outcome, and what you learned. Keep the colleague's view respectful.",
+      "steering_pivot": "My go-to evidence move is the KPI story: rather than argue about whether the tracker was bad, I fixed the matching metric, and F1 went from 22% to 84% - the data settled it.",
+      "target_anchor": "Tracker-matching KPI re-architecture (gated Hungarian, F1 22.04% -> 84.24%)",
+      "anchor_id": "radar_f1_hungarian",
+      "invited_followup": "What if the data had gone against you?",
+      "knockout_answer": "Then I'd have changed my view - that's the point of agreeing on the test first.",
+      "red_flags_to_avoid": [
+        "Painting yourself as always right",
+        "Disparaging a colleague",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-008",
+      "domain": "recruiter_curveballs",
+      "difficulty": "adversarial",
+      "interviewer_background": "recruiter",
+      "question": "Your resume has a lot of research. Are you really an engineer or a researcher?",
+      "what_they_really_test": "Identity / fit curveball.",
+      "direct_answer_30s": "An engineer first - I ship production code at Aptiv, from embedded C/C++ to the HPC platform. Research is how I go deep when engineering hits a question nobody has answered, and it makes my engineering more rigorous. For this role, the engineering is the core.",
+      "steering_pivot": "The engineering proof: 85% runtime cut and zero OOMs in LLM serving, and 3 hours to under a minute for radar reports.",
+      "target_anchor": "Aptiv multi-node LLM/VLM serving (85% runtime cut, zero OOM, 32k ctx)",
+      "anchor_id": "aptiv_llm_serving",
+      "invited_followup": "Would you get bored without research?",
+      "knockout_answer": "No - the questions come from engineering. If the role has hard performance problems, that's the research I care about.",
+      "red_flags_to_avoid": [
+        "Sounding torn or uncommitted",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-009",
+      "domain": "recruiter_curveballs",
+      "difficulty": "basic",
+      "interviewer_background": "recruiter",
+      "question": "What's your notice period and when can you start?",
+      "what_they_really_test": "Logistics.",
+      "direct_answer_30s": "My notice period is 30 days, and it's negotiable - a buy-out may be possible. I'd plan a clean handover so I can start focused.",
+      "steering_pivot": "I'd use the time to prepare, the way I approached LLM serving at Aptiv - baseline first, then the first win - which there meant an 85% runtime cut and zero OOMs.",
+      "target_anchor": "Aptiv multi-node LLM/VLM serving (85% runtime cut, zero OOM, 32k ctx)",
+      "anchor_id": "aptiv_llm_serving",
+      "invited_followup": "Can you do it faster?",
+      "knockout_answer": "Possibly, with a buy-out or early release - I'd need to check with Aptiv, and I'd commit to a clean handover either way.",
+      "red_flags_to_avoid": [
+        "Promising dates you can't keep",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-010",
+      "domain": "recruiter_curveballs",
+      "difficulty": "intermediate",
+      "interviewer_background": "recruiter",
+      "question": "Where do you see yourself in five years?",
+      "what_they_really_test": "Ambition vs fit.",
+      "direct_answer_30s": "Leading technically on ML systems - owning the performance and reliability of models in production, mentoring others, and still close to the code. By then OMSCS will be done, deepening the ML foundations I already use.",
+      "steering_pivot": "The trajectory's already visible: from fixing a 3-hour report to architecting the platform it runs on at Aptiv.",
+      "target_anchor": "Aptiv HPC tooling platform (Flask + ZeroMQ broker + SQLite + offline RAG, 135 tests)",
+      "anchor_id": "aptiv_hpc_platform",
+      "invited_followup": "Management or IC?",
+      "knockout_answer": "Senior IC or tech lead first - I want to stay hands-on; people leadership if the team needs it.",
+      "red_flags_to_avoid": [
+        "'Your job'",
+        "Unrelated plans",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-011",
+      "domain": "recruiter_curveballs",
+      "difficulty": "adversarial",
+      "interviewer_background": "hiring_manager",
+      "question": "This role is mostly backend APIs. Isn't your ML background overkill?",
+      "what_they_really_test": "Mismatch curveball - steer without dismissing the role.",
+      "direct_answer_30s": "Not at all - a lot of my best impact is backend. At Aptiv I architected a platform with a Flask front door, a ZeroMQ job broker and a SQLite runtime store, with 135 tests, and at Nokia I built Flask and MySQL automation services. The ML background means I understand the workloads those APIs serve.",
+      "steering_pivot": "And my biggest performance win was backend data processing: O(n^3) to O(n), 3 hours to under a minute.",
+      "target_anchor": "Aptiv KPI vectorization (O(n^3)->O(n), 3 h -> <1 min, ~180x)",
+      "anchor_id": "aptiv_kpi_vectorization",
+      "invited_followup": "How would you approach our API performance?",
+      "knockout_answer": "Measure first: p50/p99 per endpoint, then find the hot path - usually N+1 queries, missing indexes or synchronous calls - and fix the biggest gap, with a regression test.",
+      "red_flags_to_avoid": [
+        "Signaling you'd be bored",
+        "Dismissing backend work",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-012",
+      "domain": "recruiter_curveballs",
+      "difficulty": "basic",
+      "interviewer_background": "recruiter",
+      "question": "What's your biggest weakness?",
+      "what_they_really_test": "Self-awareness.",
+      "direct_answer_30s": "I go deep - sometimes deeper than a decision needs. I manage it by time-boxing investigations and agreeing up front with stakeholders what 'good enough' looks like.",
+      "steering_pivot": "The upside of that depth is real, though - digging into why a training run looked healthy but learned nothing became my TMLR submission.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "Give an example of time-boxing working.",
+      "knockout_answer": "Use a real one - for example, deciding to ship the gated-Hungarian KPI once it beat the alternatives on real logs, instead of tuning every solver.",
+      "red_flags_to_avoid": [
+        "A disguised strength",
+        "A disqualifying weakness",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-013",
+      "domain": "recruiter_curveballs",
+      "difficulty": "intermediate",
+      "interviewer_background": "hiring_manager",
+      "question": "How do you prioritize when everything is urgent?",
+      "what_they_really_test": "Prioritization.",
+      "direct_answer_30s": "Impact over urgency: estimate the cost of delay and the effort for each item, do the high-impact low-effort ones first, and make the trade-offs visible to the stakeholders so they choose consciously. Unblock others first - their waiting multiplies the cost.",
+      "steering_pivot": "That's how the KPI refactor got prioritized at Aptiv: one 3-hour bottleneck was blocking every release's validation, so cutting it to under a minute unblocked everyone.",
+      "target_anchor": "Aptiv KPI vectorization (O(n^3)->O(n), 3 h -> <1 min, ~180x)",
+      "anchor_id": "aptiv_kpi_vectorization",
+      "invited_followup": "And if your manager disagrees?",
+      "knockout_answer": "Share the cost-of-delay reasoning, then go with their call - they may have context I don't.",
+      "red_flags_to_avoid": [
+        "Saying you just work harder",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-014",
+      "domain": "recruiter_curveballs",
+      "difficulty": "adversarial",
+      "interviewer_background": "recruiter",
+      "question": "Explain CUDA to me - I'm a recruiter.",
+      "what_they_really_test": "Simple explanation under a technical curveball.",
+      "direct_answer_30s": "CUDA is NVIDIA's way of letting programmers use a graphics card's thousands of small processors for general computing - like AI. Instead of one worker doing tasks in order, thousands do the same step at once.",
+      "steering_pivot": "My work is about using that hardware efficiently - at Aptiv I made our AI jobs 85% faster without buying more GPUs.",
+      "target_anchor": "Aptiv multi-node LLM/VLM serving (85% runtime cut, zero OOM, 32k ctx)",
+      "anchor_id": "aptiv_llm_serving",
+      "invited_followup": "How do you do that without more GPUs?",
+      "knockout_answer": "Make the models use less memory and split work smartly between regular processors and graphics cards, so nothing crashes or waits.",
+      "red_flags_to_avoid": [
+        "Getting technical with a recruiter",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-015",
+      "domain": "recruiter_curveballs",
+      "difficulty": "intermediate",
+      "interviewer_background": "hiring_manager",
+      "question": "Explain radar ghost targets simply - and why I should care.",
+      "what_they_really_test": "Translation + business value.",
+      "direct_answer_30s": "A car's radar can see 'ghost' cars - reflections off guardrails, like a mirror image. Ghosts can cause phantom braking, and real weak targets near walls can be missed. I improved the software that sorts real from fake.",
+      "steering_pivot": "In our simulated tests, ghost mix-ups dropped from 75.5% to zero while keeping 99.98% of real pairs, and weak-target detection went from almost never to about 75%.",
+      "target_anchor": "Aptiv radar features (occupancy-aware CFAR 0.24%->75.4%, ghost mis-association 75.5%->0%)",
+      "anchor_id": "radar_cfar_ghost",
+      "invited_followup": "Is this on the road?",
+      "knockout_answer": "These are simulated host-harness results on the production code paths, behind feature flags - the normal validation process decides road deployment.",
+      "red_flags_to_avoid": [
+        "Overclaiming road safety",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-016",
+      "domain": "recruiter_curveballs",
+      "difficulty": "adversarial",
+      "interviewer_background": "recruiter",
+      "question": "Why haven't you worked at a big tech company?",
+      "what_they_really_test": "Pedigree curveball.",
+      "direct_answer_30s": "My path has been automotive and research, which gave me unusually broad scope early - embedded radar code, LLM serving and platform architecture at one company. That breadth is hard to get on a narrow big-tech team. Now I want to apply it at scale.",
+      "steering_pivot": "The results translate anywhere: 85% runtime cut, zero OOMs, 180x faster reporting.",
+      "target_anchor": "Aptiv multi-node LLM/VLM serving (85% runtime cut, zero OOM, 32k ctx)",
+      "anchor_id": "aptiv_llm_serving",
+      "invited_followup": "Do you think you can handle our scale?",
+      "knockout_answer": "Scale is mostly the same discipline at bigger numbers - measure, budget memory, design for failure. My HPC platform already handles multi-node jobs with durable state.",
+      "red_flags_to_avoid": [
+        "Sounding insecure",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-017",
+      "domain": "recruiter_curveballs",
+      "difficulty": "basic",
+      "interviewer_background": "hiring_manager",
+      "question": "How do you handle ambiguity?",
+      "what_they_really_test": "Working style.",
+      "direct_answer_30s": "I turn ambiguity into a measurable question fast: what does success look like, what's the baseline, what's the smallest experiment that tells us something. Then iterate with stakeholders on real data.",
+      "steering_pivot": "The Aptiv tracker KPI is a good example - 'the tracker seems bad' became 'is the metric right?', and fixing the matching took F1 from 22% to 84%.",
+      "target_anchor": "Tracker-matching KPI re-architecture (gated Hungarian, F1 22.04% -> 84.24%)",
+      "anchor_id": "radar_f1_hungarian",
+      "invited_followup": "What if there's no baseline?",
+      "knockout_answer": "Build one first, even a crude one - you can't show improvement without it.",
+      "red_flags_to_avoid": [
+        "Saying you wait for clear requirements",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-018",
+      "domain": "recruiter_curveballs",
+      "difficulty": "intermediate",
+      "interviewer_background": "recruiter",
+      "question": "Why did you choose an online master's (OMSCS) instead of full-time?",
+      "what_they_really_test": "'Why OMSCS?' variant.",
+      "direct_answer_30s": "Because I learn best by applying immediately, and I didn't want to pause impactful work. OMSCS is rigorous - same Georgia Tech curriculum - and part-time, so what I learn in ML and RL coursework feeds straight into my job and research.",
+      "steering_pivot": "And my research already operates at that level - my TMLR submission proves four theorems about GRPO training.",
+      "target_anchor": "TMLR 'Audit Before You Train' (minimal sufficient triplet, 6/6 dead runs, 0.22 s)",
+      "anchor_id": "rlvr_audit",
+      "invited_followup": "When do you finish?",
+      "knockout_answer": "Expected 2029, paced alongside full-time work.",
+      "red_flags_to_avoid": [
+        "Sounding like it's a backup plan",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-019",
+      "domain": "recruiter_curveballs",
+      "difficulty": "adversarial",
+      "interviewer_background": "hiring_manager",
+      "question": "You've worked on radar, LLMs, robotics, search... what's your actual specialty?",
+      "what_they_really_test": "Focus curveball - steer to a clear identity.",
+      "direct_answer_30s": "ML systems: making models run fast, fit in memory and behave reliably on real hardware - and building the measurements that tell you when they don't. Radar, LLM serving, robotics and fdv are applications of that one skill.",
+      "steering_pivot": "My flagship is LLM inference at Aptiv: 85% runtime cut, zero OOMs at 32k context.",
+      "target_anchor": "Aptiv multi-node LLM/VLM serving (85% runtime cut, zero OOM, 32k ctx)",
+      "anchor_id": "aptiv_llm_serving",
+      "invited_followup": "If we hired you for inference, what's your first project?",
+      "knockout_answer": "Baseline the serving stack - latency split into prefill and decode, memory headroom, failure rate - then attack the biggest memory or idle-time gap with a contained change.",
+      "red_flags_to_avoid": [
+        "Listing everything again",
+        "No clear identity",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-020",
+      "domain": "recruiter_curveballs",
+      "difficulty": "basic",
+      "interviewer_background": "recruiter",
+      "question": "What kind of team do you work best in?",
+      "what_they_really_test": "Culture fit.",
+      "direct_answer_30s": "Teams that decide with data, review each other's work candidly, and give ownership. I like writing things down - design docs and measured results - so decisions survive people changing.",
+      "steering_pivot": "That's how I've run my work: e.g. the Aptiv platform shipped with 135 tests and architecture docs so others could extend it.",
+      "target_anchor": "Aptiv HPC tooling platform (Flask + ZeroMQ broker + SQLite + offline RAG, 135 tests)",
+      "anchor_id": "aptiv_hpc_platform",
+      "invited_followup": "How do you handle a team that doesn't write tests?",
+      "knockout_answer": "Lead by example - add tests around what I touch, show the bugs they catch - rather than lecture.",
+      "red_flags_to_avoid": [
+        "Negativity about past teams",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-021",
+      "domain": "recruiter_curveballs",
+      "difficulty": "intermediate",
+      "interviewer_background": "hiring_manager",
+      "question": "What's an achievement you're proud of that's not on your resume?",
+      "what_they_really_test": "Depth / character.",
+      "direct_answer_30s": "Choose a real, verifiable one - for example publishing corrections to your own robotics manuscript after re-running headline numbers from raw logs, including a claim about a safety interceptor that turned out to be inactive.",
+      "steering_pivot": "It's the same honesty that makes my reported numbers trustworthy - 1002/1002 simulated, stated as simulated.",
+      "target_anchor": "Project Aegis 'Registering Before Contact' (1002/1002 vs 153/1002)",
+      "anchor_id": "aegis_registration",
+      "invited_followup": "Why does self-correction matter to you?",
+      "knockout_answer": "Because trust compounds. If one number is inflated, people discount all of them.",
+      "red_flags_to_avoid": [
+        "Something unverifiable or irrelevant",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-022",
+      "domain": "recruiter_curveballs",
+      "difficulty": "adversarial",
+      "interviewer_background": "recruiter",
+      "question": "Can you explain your work in one sentence?",
+      "what_they_really_test": "Compression under pressure.",
+      "direct_answer_30s": "I make AI models run faster and more reliably on real hardware, and I build the checks that show when they're quietly failing.",
+      "steering_pivot": "One example: 85% faster AI processing at Aptiv with zero crashes.",
+      "target_anchor": "Aptiv multi-node LLM/VLM serving (85% runtime cut, zero OOM, 32k ctx)",
+      "anchor_id": "aptiv_llm_serving",
+      "invited_followup": "And the 'quietly failing' part?",
+      "knockout_answer": "My research tool catches AI training runs that look healthy but learn nothing - it flagged 6 out of 6 that other methods missed.",
+      "red_flags_to_avoid": [
+        "Rambling past one sentence",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-023",
+      "domain": "recruiter_curveballs",
+      "difficulty": "basic",
+      "interviewer_background": "hiring_manager",
+      "question": "How do you onboard into a new codebase quickly?",
+      "what_they_really_test": "Ramp-up habits.",
+      "direct_answer_30s": "Run it end to end first, read the entry points and data flow, map the architecture including dependencies and hot paths, read the tests to learn the contracts, then make a small, safe change to learn the deploy loop.",
+      "steering_pivot": "I literally automated that: ArchiMind turns any GitHub repo into an architecture handbook and HLD/LLD diagrams from a Tree-sitter code graph - it won a hackathon.",
+      "target_anchor": "ArchiMind hackathon winner (2-tier retrieval, Tree-sitter CPG, RPi ARM64)",
+      "anchor_id": "archimind",
+      "invited_followup": "Would you use it on our code?",
+      "knockout_answer": "For public repos, yes - and the deterministic graph part needs no LLM, so it could run internally without sending code out.",
+      "red_flags_to_avoid": [
+        "No concrete method",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-024",
+      "domain": "recruiter_curveballs",
+      "difficulty": "intermediate",
+      "interviewer_background": "recruiter",
+      "question": "Are you interviewing elsewhere?",
+      "what_they_really_test": "Candor without leverage games.",
+      "direct_answer_30s": "Yes, I'm talking to a few teams focused on ML systems and inference - this role stands out because of [specific reason about the team or product]. I'd be glad to keep you updated on timelines.",
+      "steering_pivot": "What I'm optimizing for is scope in inference - the kind of work behind the 85% runtime cut at Aptiv.",
+      "target_anchor": "Aptiv multi-node LLM/VLM serving (85% runtime cut, zero OOM, 32k ctx)",
+      "anchor_id": "aptiv_llm_serving",
+      "invited_followup": "Do you have offers?",
+      "knockout_answer": "Answer truthfully. If you do, share timing, not details; if not, say you're in process.",
+      "red_flags_to_avoid": [
+        "Bluffing offers",
+        "Disclosing other companies' details",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-025",
+      "domain": "recruiter_curveballs",
+      "difficulty": "adversarial",
+      "interviewer_background": "hiring_manager",
+      "question": "If I call your manager, what would they say you need to improve?",
+      "what_they_really_test": "Reference-proof self-awareness.",
+      "direct_answer_30s": "Probably that I sometimes go deeper than needed before sharing - I prefer to show measured results. I've worked on sharing earlier drafts and progress so stakeholders aren't waiting on a finished answer.",
+      "steering_pivot": "The flip side they'd mention is the results - for example the KPI pipeline from 3 hours to under a minute, and a Letter of Appreciation from Aptiv for technical execution.",
+      "target_anchor": "Aptiv KPI vectorization (O(n^3)->O(n), 3 h -> <1 min, ~180x)",
+      "anchor_id": "aptiv_kpi_vectorization",
+      "invited_followup": "How do you share earlier now?",
+      "knockout_answer": "Short written updates with what's measured, what's not yet and the next step - even when the answer isn't final.",
+      "red_flags_to_avoid": [
+        "Saying 'nothing'",
+        "Contradicting what a reference would say",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    },
+    {
+      "id": "recruiter_curveballs-026",
+      "domain": "recruiter_curveballs",
+      "difficulty": "basic",
+      "interviewer_background": "recruiter",
+      "question": "Do you have any questions for us?",
+      "what_they_really_test": "Engagement and judgment.",
+      "direct_answer_30s": "Yes: What does success look like in the first six months? What's the hardest technical problem the team is facing right now? How does the team measure inference performance and reliability today?",
+      "steering_pivot": "Those questions let me map their pain onto what I've done - for example the zero-OOM serving work at Aptiv.",
+      "target_anchor": "Aptiv multi-node LLM/VLM serving (85% runtime cut, zero OOM, 32k ctx)",
+      "anchor_id": "aptiv_llm_serving",
+      "invited_followup": "Why ask about measurement?",
+      "knockout_answer": "Because how a team measures tells you what it values - and most of my impact started by fixing a measurement.",
+      "red_flags_to_avoid": [
+        "Asking 'no questions'",
+        "Asking only about perks",
+        "Answer the actual question in the first sentence - never dodge into a monologue",
+        "One number per answer for non-specialists; translate jargon into outcomes",
+        "Never badmouth Aptiv, never disclose confidential details, never quote a salary first without a researched range"
+      ]
+    }
+  ]
+}

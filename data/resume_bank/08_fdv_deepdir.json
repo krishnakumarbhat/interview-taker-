@@ -1,0 +1,544 @@
+{
+  "schema_version": 1,
+  "domain": "fdv_deepdir",
+  "title": "fdv Multimodal File Search & DeepDir-FaceScan",
+  "priority": 1.3,
+  "core_traps": [
+    "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+    "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+    "DeepDir-FaceScan is in progress - label it so"
+  ],
+  "questions": [
+    {
+      "id": "fdv_deepdir-001",
+      "domain": "fdv_deepdir",
+      "difficulty": "basic",
+      "interviewer_background": "generalist_swe",
+      "question": "What is fdv and what problem does it solve?",
+      "what_they_really_test": "Project pitch.",
+      "direct_answer_30s": "fdv is a C++20 command-line file finder - like fd - that adds natural-language image search, so 'red car at night' finds matching photos, running 100% locally with zero telemetry after a one-time model download. It combines classic filters - type, size, date, gitignore-aware - with semantic ranking via MobileCLIP-S0 embeddings.",
+      "steering_pivot": "The engineering highlights: a hand-rolled byte-level BPE tokenizer token-identical to Hugging Face, a SQLite vector cache, and CPUID-gated CUDA/TensorRT to AVX2 fallback.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "Why not just use a Python script with CLIP?",
+      "knockout_answer": "A single native binary with no Python runtime starts instantly, is easy to install, and keeps memory small - important for a CLI you run constantly. And C++ gave me control over SIMD and the filter order, which strace showed matters.",
+      "red_flags_to_avoid": [
+        "Claiming cross-platform support",
+        "Overselling as a product",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-002",
+      "domain": "fdv_deepdir",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "How does CLIP-style image search work?",
+      "what_they_really_test": "Multimodal retrieval fundamentals.",
+      "direct_answer_30s": "CLIP trains an image encoder and a text encoder contrastively, so matching image-caption pairs land close together in a shared embedding space. For search, you embed every image once, embed the text query, and rank images by cosine similarity. MobileCLIP-S0 is a small, fast variant producing 512-d embeddings.",
+      "steering_pivot": "In fdv the image embeddings are cached in SQLite keyed by file identity, so a query costs one tokenizer pass, one text-encoder call and a cosine scan.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "How do you decide what counts as a match - a fixed threshold?",
+      "knockout_answer": "Fixed thresholds were unreliable across queries, so fdv uses a per-query threshold tau_q with a Clopper-Pearson upper bound. And I evaluated CSLS hubness correction and deliberately dropped it - it's affine in the score, so it can't change the ranking.",
+      "red_flags_to_avoid": [
+        "Saying CLIP is a captioning model",
+        "Confusing cosine and Euclidean without normalization",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-003",
+      "domain": "fdv_deepdir",
+      "difficulty": "senior",
+      "interviewer_background": "systems_principal",
+      "question": "How does byte-level BPE work, and how did you make yours identical to Hugging Face?",
+      "what_they_really_test": "Tokenizer internals.",
+      "direct_answer_30s": "Steps: lowercase and clean the text, pre-split with CLIP's regex into words, map raw UTF-8 bytes to printable unicode via bytes_to_unicode, append </w> to the last symbol of each word, then greedily apply merges in rank order until none apply, and map tokens to vocab IDs, adding <sot> and <eot> and padding to the context length. Parity came from golden tests: thousands of strings through CLIPTokenizerFast versus mine, asserting identical ID sequences in CTest.",
+      "steering_pivot": "Exactness matters because one wrong token changes the 512-d embedding - and silently degrades search.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "What edge cases broke parity?",
+      "knockout_answer": "Unicode normalization and whitespace handling, and the regex behaviour on contractions and punctuation. The fix was matching the reference cleaning order exactly and caching BPE results per word, which also speeds it up.",
+      "red_flags_to_avoid": [
+        "Describing word-level tokenization",
+        "No verification method",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-004",
+      "domain": "fdv_deepdir",
+      "difficulty": "intermediate",
+      "interviewer_background": "systems_principal",
+      "question": "Explain the strace finding: 45,900x.",
+      "what_they_really_test": "Measurement-driven engineering.",
+      "direct_answer_30s": "I used strace -c to count and time syscalls during the filesystem walk, and compared against inference cost. One image embedding cost about 45,900 times a metadata check. So hoisting name-only filters above stat calls helps, but the payoff is regime-dependent - what really matters is avoiding model calls via filtering and the cache.",
+      "steering_pivot": "That shaped the cascade: name and extension filters, then stat-based size and time filters, then the SQLite embedding cache, and the model only on cache misses.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "Why say 'regime-dependent' instead of claiming a speedup?",
+      "knockout_answer": "Because with a warm cache, the walk dominates and filter order matters; with a cold cache, embedding dominates by four orders of magnitude and filter order barely moves total time. Claiming one number would be misleading - it's 'run-9' in my experiments log.",
+      "red_flags_to_avoid": [
+        "Calling 45,900x a speedup",
+        "Overclaiming filter-order gains",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-005",
+      "domain": "fdv_deepdir",
+      "difficulty": "intermediate",
+      "interviewer_background": "generalist_swe",
+      "question": "How does the SQLite vector cache work?",
+      "what_they_really_test": "Storage design.",
+      "direct_answer_30s": "Each image's embedding is stored as a blob with the file path, size and modification time as the identity. On each run, files whose identity matches reuse the cached vector; changed or new files are re-embedded and upserted. Queries load candidate vectors that pass the cheap filters and score cosine similarity - exact, not approximate, since local libraries are small enough.",
+      "steering_pivot": "That cache is why fdv's per-query cost is mostly one text-encoder call - embedding is about 45,900x the cost of a metadata check, so cache hits are everything.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "Why exact cosine and not an HNSW index?",
+      "knockout_answer": "Local photo libraries are thousands to tens of thousands of images; a SIMD cosine scan over 512-d vectors at that scale is milliseconds and exact. HNSW adds memory, build time and approximation for no benefit at that size.",
+      "red_flags_to_avoid": [
+        "Using an ANN index without size justification",
+        "Not invalidating on mtime change",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-006",
+      "domain": "fdv_deepdir",
+      "difficulty": "senior",
+      "interviewer_background": "systems_principal",
+      "question": "Walk me through the CUDA/TensorRT -> AVX2 fallback.",
+      "what_they_really_test": "Runtime dispatch.",
+      "direct_answer_30s": "At startup fdv tries execution providers in order: TensorRT, then CUDA, through ONNX Runtime. If neither initializes, it uses the CPU provider. For my own hot loops - cosine ranking and preprocessing - it checks CPUID for AVX2/FMA and selects an AVX2 kernel or a scalar fallback through a function pointer. The decision is made once; inner loops have no branching.",
+      "steering_pivot": "So the same binary runs on a GPU workstation or an old laptop without SIGILL crashes - fully local.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "How do you test both paths if your machine has AVX2?",
+      "knockout_answer": "Force the scalar path with an environment flag or CLI option in tests, run the same golden comparisons on both, and assert results agree within floating tolerance - SIMD reassociation changes the last bits.",
+      "red_flags_to_avoid": [
+        "Compiling everything with -mavx2",
+        "Not testing the fallback",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-007",
+      "domain": "fdv_deepdir",
+      "difficulty": "basic",
+      "interviewer_background": "recruiter",
+      "question": "Explain fdv to someone non-technical.",
+      "what_they_really_test": "Plain-language pitch.",
+      "direct_answer_30s": "It's a search tool for your computer's files where you can type what's in a photo - 'dog on a beach' - and it finds it, without sending anything to the internet. It runs entirely on your own machine.",
+      "steering_pivot": "I built fdv from scratch in C++20, including the tokenizer that turns your words into numbers the AI understands - matching Hugging Face token for token - and it runs even without a graphics card.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "Is it a product people use?",
+      "knockout_answer": "It's an open-source experimental tool, version 0.1, for Linux. The point is the engineering - fast, private, on-device AI search.",
+      "red_flags_to_avoid": [
+        "Calling it a commercial product",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-008",
+      "domain": "fdv_deepdir",
+      "difficulty": "intermediate",
+      "interviewer_background": "ml_researcher",
+      "question": "Letterbox vs center-crop preprocessing - how did you choose?",
+      "what_they_really_test": "Data-driven preprocessing.",
+      "direct_answer_30s": "Center crop matches common CLIP training but can cut off the subject in non-square photos; letterboxing keeps the whole image but adds padding. I measured both on my run-2 and run-3 experiment data - separability of embeddings for known matches - and chose from the data rather than convention.",
+      "steering_pivot": "That's the general fdv approach: run-2 through run-9 experiments documented in a worklog, each decision tied to a measurement - like the 45,900x strace result.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "What did CSLS evaluation teach you?",
+      "knockout_answer": "CSLS corrects hubness - some embeddings being nearest neighbours of everything. But for a single query ranking images, the correction is affine in the score, so it cannot change the order. I documented why it was dropped instead of shipping a no-op.",
+      "red_flags_to_avoid": [
+        "Choosing by intuition without measurement",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-009",
+      "domain": "fdv_deepdir",
+      "difficulty": "senior",
+      "interviewer_background": "systems_principal",
+      "question": "How would you scale fdv to a million images?",
+      "what_they_really_test": "Scaling design.",
+      "direct_answer_30s": "Embedding throughput first: batch images through the encoder, use GPU when available, parallelize decode and preprocessing across threads, and make indexing incremental and resumable. For queries, at a million 512-d vectors, an exact SIMD scan is around 2 GB of float reads - fine for batch but slow interactively - so add an ANN index like HNSW or IVF-PQ, or quantize vectors to int8 for a 4x smaller scan.",
+      "steering_pivot": "The existing cascade still applies: cheap filters before anything touches vectors, because embedding cost dwarfs metadata cost - 45,900x.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "Would int8 vectors hurt ranking?",
+      "knockout_answer": "Slightly - cosine on int8-quantized normalized vectors usually preserves top-k well. I'd verify with top-k overlap against float on a labelled query set, and rerank the top candidates with float vectors.",
+      "red_flags_to_avoid": [
+        "Jumping to a vector DB server for a local CLI",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-010",
+      "domain": "fdv_deepdir",
+      "difficulty": "intermediate",
+      "interviewer_background": "systems_principal",
+      "question": "Why C++20 for a CLI tool instead of Rust?",
+      "what_they_really_test": "Language choice defense.",
+      "direct_answer_30s": "ONNX Runtime's native API is C/C++, the vendored ORT build integrates directly through CMake, and I wanted to practice modern C++ for systems roles. Rust would give memory safety by default; I compensate with RAII, std::span interfaces, ASan/UBSan presets and CTest.",
+      "steering_pivot": "In fdv, tokenizer parity tests against Hugging Face and sanitizer builds are what make the C++ trustworthy - and strace measured embedding at ~45,900x metadata cost, so I know where the time goes.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "What would you rewrite if you started over?",
+      "knockout_answer": "I'd define the vector store interface earlier so swapping exact scan for an ANN index is trivial, and I'd add a benchmark harness to CTest from day one rather than separate experiment scripts.",
+      "red_flags_to_avoid": [
+        "Language tribalism",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-011",
+      "domain": "fdv_deepdir",
+      "difficulty": "intermediate",
+      "interviewer_background": "systems_principal",
+      "question": "What is DeepDir-FaceScan?",
+      "what_they_really_test": "Second project in the domain.",
+      "direct_answer_30s": "A privacy-focused CLI that recursively scans directories for human faces and organizes or tags images in place - no duplication, no cloud - tuned to run on a 4 GB RTX 3050 without OOM. The real weight is a 21-module resource-contract suite: memory, swap and quantization contracts, crash-consistent tagging, and Pareto and knee analysis of throughput versus memory. It's still in progress.",
+      "steering_pivot": "It's the on-device counterpart to my Aptiv zero-OOM work - making memory a contract, not an accident.",
+      "target_anchor": "DeepDir-FaceScan (4 GB VRAM face scan, 21-module resource-contract suite; in progress)",
+      "anchor_id": "deepdir_facescan",
+      "invited_followup": "What does crash-consistent tagging mean?",
+      "knockout_answer": "If the process dies mid-scan, no image is left half-tagged and nothing is lost: tags are written atomically - write to a temp file, then rename - and progress is journaled so a rerun resumes exactly where it stopped.",
+      "red_flags_to_avoid": [
+        "Presenting it as finished",
+        "Not mentioning privacy design",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-012",
+      "domain": "fdv_deepdir",
+      "difficulty": "senior",
+      "interviewer_background": "ml_researcher",
+      "question": "What's a 'memory contract' for a GPU workload?",
+      "what_they_really_test": "Resource engineering thinking.",
+      "direct_answer_30s": "A memory contract is an upfront, checkable bound: given the model's quantized size, batch size, input resolution and activation footprint, peak VRAM must stay under a budget - say 4 GB with headroom. You derive it, measure it, and enforce it by choosing batch and resolution at runtime rather than discovering OOMs.",
+      "steering_pivot": "That's the same discipline that gave zero OOMs at Aptiv: KV-cache and weights budgeted per node at 32k context.",
+      "target_anchor": "Aptiv multi-node LLM/VLM serving (85% runtime cut, zero OOM, 32k ctx)",
+      "anchor_id": "aptiv_llm_serving",
+      "invited_followup": "What's knee localization for?",
+      "knockout_answer": "Throughput rises with batch size until memory or bandwidth saturates - the knee. Past it, you pay memory for little gain. Locating the knee picks the most efficient operating point under the contract.",
+      "red_flags_to_avoid": [
+        "Treating OOM as random",
+        "No budget derivation",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-013",
+      "domain": "fdv_deepdir",
+      "difficulty": "adversarial",
+      "interviewer_background": "systems_principal",
+      "question": "fdv is a toy compared to Spotlight or Google Photos. Why should I care?",
+      "what_they_really_test": "Pushback on side project.",
+      "direct_answer_30s": "As a product, sure. As engineering evidence it's strong: native C++20 inference via ONNX Runtime, a tokenizer I wrote that's token-identical to Hugging Face, runtime hardware dispatch, and design decisions backed by measurement - including a result that killed my own optimization idea.",
+      "steering_pivot": "The strace result is my favourite: embedding was about 45,900x a metadata check, which proved my filter-ordering speedup was regime-dependent - so I documented it that way rather than overclaiming.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "What would you need to compete with Google Photos?",
+      "knockout_answer": "Face clustering, OCR, cross-device sync and a GUI - none of which fdv claims. The value for your team is how I build: measured, tested, honest about scope.",
+      "red_flags_to_avoid": [
+        "Defensiveness",
+        "Overclaiming features",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-014",
+      "domain": "fdv_deepdir",
+      "difficulty": "intermediate",
+      "interviewer_background": "generalist_swe",
+      "question": "How does fdv respect .gitignore and handle weird filenames?",
+      "what_they_really_test": "Practical CLI robustness.",
+      "direct_answer_30s": "The walker parses .gitignore rules hierarchically per directory - like fd - and skips matches before any stat call. For filenames, paths are handled as bytes, not assumed UTF-8; output can be NUL-delimited (-0) so names with spaces or newlines are safe in pipelines; and -x / -X execute commands per match or batched, without shell interpolation.",
+      "steering_pivot": "Skipping ignored paths before stat is also performance: strace showed one embedding costs ~45,900x a metadata check, so fdv's cascade never sends a filterable file to the model.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "Why avoid shell interpolation in -x?",
+      "knockout_answer": "Filenames are attacker-controlled data in shared directories; passing them through a shell enables injection. fdv execs the command directly with an argv array.",
+      "red_flags_to_avoid": [
+        "Assuming UTF-8 filenames",
+        "Shell-concatenating commands",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-015",
+      "domain": "fdv_deepdir",
+      "difficulty": "senior",
+      "interviewer_background": "ml_researcher",
+      "question": "Why MobileCLIP-S0 specifically?",
+      "what_they_really_test": "Model selection rationale.",
+      "direct_answer_30s": "It's designed for mobile-class latency with a strong accuracy-per-latency trade-off - trained with multi-modal reinforced training to distill from larger CLIPs. S0 is the smallest variant, its encoders export cleanly to ONNX, and 512-d keeps the cache compact. For a local CLI that must run on CPU, latency and footprint beat leaderboard accuracy.",
+      "steering_pivot": "And it's the reason the AVX2 path is practical - CPU-only search over a local library without a GPU.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "How big is the model download?",
+      "knockout_answer": "About 210-250 MB for both encoders, downloaded once to ~/.cache/fdv via libcurl; after that, inference is 100% offline.",
+      "red_flags_to_avoid": [
+        "Picking a model by hype",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-016",
+      "domain": "fdv_deepdir",
+      "difficulty": "basic",
+      "interviewer_background": "hiring_manager",
+      "question": "What does fdv say about how you work?",
+      "what_they_really_test": "Behavioral via project.",
+      "direct_answer_30s": "That I build end-to-end and measure before optimizing. I wrote the experiments log first - run-2 through run-9 - and every design choice ties to a measurement: aspect policy, threshold calibration, filter order.",
+      "steering_pivot": "And I report what doesn't work: strace showed embedding costs about 45,900x a metadata check, so my filter-ordering idea only pays off in some regimes - and that's what the docs say.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "How does that translate to a team?",
+      "knockout_answer": "Decisions are reviewable because evidence is attached. When someone asks why, there's a run to point to, not an opinion.",
+      "red_flags_to_avoid": [
+        "Talking only about tech",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-017",
+      "domain": "fdv_deepdir",
+      "difficulty": "intermediate",
+      "interviewer_background": "systems_principal",
+      "question": "How do you test a C++ ML inference tool?",
+      "what_they_really_test": "Testing strategy.",
+      "direct_answer_30s": "Layers: unit tests for the tokenizer with golden HF token IDs; preprocessing tests comparing tensors to a Python reference within tolerance; embedding tests comparing ONNX outputs to reference embeddings by cosine; integration tests on a tiny fixture directory with known query-image matches; and sanitizer builds. All wired into CTest.",
+      "steering_pivot": "The tokenizer parity test is the one that matters most - it's what makes 'token-identical to Hugging Face' a fact, not a claim.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "Do tests need the 200 MB model?",
+      "knockout_answer": "Unit tests don't - tokenizer and preprocessing are model-free. Embedding and integration tests are gated on the model being in cache, so CI can run fast tests always and the full suite when the model is available.",
+      "red_flags_to_avoid": [
+        "Only manual testing",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-018",
+      "domain": "fdv_deepdir",
+      "difficulty": "senior",
+      "interviewer_background": "ml_researcher",
+      "question": "Explain the Clopper-Pearson per-query threshold.",
+      "what_they_really_test": "Statistical calibration.",
+      "direct_answer_30s": "A fixed similarity threshold behaves differently across queries - abstract queries have lower scores overall. So fdv replaces the fixed tau with a per-query threshold tau_q, set using a Clopper-Pearson upper confidence bound - an exact binomial interval - so the cut-off adapts to each query's score distribution with a conservative bound on spurious matches. (Describe the exact estimator as implemented in run-4 - don't improvise details.)",
+      "steering_pivot": "It came from run-4 in the experiments log - another case of measuring instead of hand-tuning a constant.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "Why Clopper-Pearson over a normal approximation?",
+      "knockout_answer": "It's exact for binomial proportions and stays valid at small counts and near 0 or 1, where the normal approximation breaks - exactly the regime for rare true matches.",
+      "red_flags_to_avoid": [
+        "Hand-wavy 'statistical threshold'",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-019",
+      "domain": "fdv_deepdir",
+      "difficulty": "intermediate",
+      "interviewer_background": "generalist_swe",
+      "question": "What did you profile in fdv beyond strace?",
+      "what_they_really_test": "Profiling breadth.",
+      "direct_answer_30s": "Wall-clock per stage with --stats: walk, filter, cache lookup, embedding, ranking. perf for CPU hotspots in preprocessing and cosine scoring, and memory via RSS during large scans. strace -c specifically answered the syscall question about stat ordering.",
+      "steering_pivot": "The headline from all of it: embedding dominates at about 45,900x metadata cost, so the cache hit rate is the number to optimize.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "What's the cache hit rate in practice?",
+      "knockout_answer": "After the first index of a library, nearly every file hits - only new or modified photos re-embed - which is why repeat queries are fast. The cold first run is where batching and GPU help.",
+      "red_flags_to_avoid": [
+        "Optimizing without profiling",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-020",
+      "domain": "fdv_deepdir",
+      "difficulty": "adversarial",
+      "interviewer_background": "ml_researcher",
+      "question": "Hand-rolling a tokenizer is reinventing the wheel. Why not use tokenizers-cpp?",
+      "what_they_really_test": "Justify build-vs-buy.",
+      "direct_answer_30s": "Fair - a library is often right. My reasons: zero extra dependencies for a single-binary CLI, full control of the exact CLIP preprocessing, and deep understanding of a component that silently breaks retrieval if it's wrong. The risk of hand-rolling is correctness, which I addressed with golden parity tests against Hugging Face.",
+      "steering_pivot": "So it's not reinvented blind - it's token-identical to CLIPTokenizerFast, verified in CTest.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "Would you do it again at a company?",
+      "knockout_answer": "Only if dependency or footprint constraints were real, like on-device. Otherwise I'd use the maintained library and spend the time elsewhere - but I'd still keep the parity test.",
+      "red_flags_to_avoid": [
+        "Dogmatism either way",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-021",
+      "domain": "fdv_deepdir",
+      "difficulty": "intermediate",
+      "interviewer_background": "systems_principal",
+      "question": "How does DeepDir-FaceScan avoid OOM on a 4 GB GPU?",
+      "what_they_really_test": "Resource-constrained inference.",
+      "direct_answer_30s": "By planning memory instead of reacting: quantized detector weights, batch size and input resolution chosen from a derived memory contract, staged processing so detection and embedding aren't both resident at peak, and a fallback to smaller batches or CPU when headroom drops. The contract suite tests these bounds.",
+      "steering_pivot": "Same approach as my Aptiv serving work - budget first - which is how we got zero OOMs at 32k context there.",
+      "target_anchor": "Aptiv multi-node LLM/VLM serving (85% runtime cut, zero OOM, 32k ctx)",
+      "anchor_id": "aptiv_llm_serving",
+      "invited_followup": "What's a multi-stage certificate?",
+      "knockout_answer": "A bound proving each stage of a pipeline stays within its memory budget given the stage's inputs, composed so the whole pipeline's peak is bounded. The suite has two-, three- and n-stage versions.",
+      "red_flags_to_avoid": [
+        "Saying 'just use a smaller model'",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-022",
+      "domain": "fdv_deepdir",
+      "difficulty": "basic",
+      "interviewer_background": "generalist_swe",
+      "question": "What's cosine similarity and why normalize embeddings?",
+      "what_they_really_test": "Basic retrieval math.",
+      "direct_answer_30s": "Cosine similarity is the dot product of two vectors divided by their norms - the cosine of the angle between them, from -1 to 1. CLIP embeddings are compared by direction, not length. If you L2-normalize vectors once at index time, cosine becomes a plain dot product, which is cheaper and SIMD-friendly.",
+      "steering_pivot": "That's exactly fdv's ranking loop: normalized 512-d MobileCLIP vectors, AVX2 dot products with FMA, CPUID-gated.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "How many FLOPs per comparison?",
+      "knockout_answer": "512 multiply-adds per pair - with AVX2 FMA that's 64 FMA instructions. For 10,000 images that's about 5 million multiply-adds per query - well under a millisecond on a modern core.",
+      "red_flags_to_avoid": [
+        "Forgetting normalization",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-023",
+      "domain": "fdv_deepdir",
+      "difficulty": "senior",
+      "interviewer_background": "systems_principal",
+      "question": "Memory-map or read the model file?",
+      "what_they_really_test": "Systems detail.",
+      "direct_answer_30s": "mmap avoids copying a 200 MB model into heap and lets the OS page it lazily and share it across processes, which is good for startup. But ONNX Runtime may copy weights into its own layout anyway, so the win depends on the runtime. For SQLite vectors, reading in batches with prepared statements is simpler and fast.",
+      "steering_pivot": "In fdv, startup time matters because it's a CLI - the model download happens once, and then the cache avoids most model calls entirely.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "What's the cold-start cost then?",
+      "knockout_answer": "Loading the ONNX session and initializing the execution provider dominates - hundreds of milliseconds, more for TensorRT engine builds - which is why the engine is cached and text-only queries over a warm cache are fast.",
+      "red_flags_to_avoid": [
+        "Assuming mmap is always faster",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-024",
+      "domain": "fdv_deepdir",
+      "difficulty": "intermediate",
+      "interviewer_background": "generalist_swe",
+      "question": "How does fdv combine fd-style filters with semantic ranking?",
+      "what_they_really_test": "Pipeline composition.",
+      "direct_answer_30s": "Filters narrow, then semantics rank: the walker applies ignore rules and name or extension globs, then size, type and time filters from stat, and only the surviving images get embeddings - from cache if unchanged - and cosine scores against the query. Results print ranked, with --threshold and --max-results controlling the cut, and --stats showing per-stage cost.",
+      "steering_pivot": "The order is deliberate: strace showed embedding costs about 45,900x a metadata check, so nothing reaches the model that a cheap filter could have removed.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "Can you search text files semantically too?",
+      "knockout_answer": "No - fdv's semantic search is for images via MobileCLIP; it doesn't do OCR or document embeddings, and I don't claim it does.",
+      "red_flags_to_avoid": [
+        "Claiming OCR or document search",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-025",
+      "domain": "fdv_deepdir",
+      "difficulty": "adversarial",
+      "interviewer_background": "ml_researcher",
+      "question": "512-d MobileCLIP will miss fine-grained queries. Isn't the search quality bad?",
+      "what_they_really_test": "Quality pushback.",
+      "direct_answer_30s": "For fine-grained distinctions it can - a small model trades accuracy for on-device speed, and I'd say so. For the core use case, finding photos by scene or object on your own disk, it works well, and the per-query threshold plus ranking means you see the best candidates rather than a binary yes/no. The architecture allows swapping in a larger encoder where the hardware allows.",
+      "steering_pivot": "The design goal was 100% local with zero telemetry on ordinary hardware - which is why the AVX2 fallback exists.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "How would you measure search quality?",
+      "knockout_answer": "A labelled set of query-to-image relevance on a personal-style library, then recall@k and MRR, comparing models, preprocessing policies and thresholds on that same set.",
+      "red_flags_to_avoid": [
+        "Defensiveness",
+        "Claiming SOTA retrieval",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    },
+    {
+      "id": "fdv_deepdir-026",
+      "domain": "fdv_deepdir",
+      "difficulty": "basic",
+      "interviewer_background": "recruiter",
+      "question": "Why does 'local-first' and 'zero telemetry' matter?",
+      "what_they_really_test": "Privacy framing for non-specialists.",
+      "direct_answer_30s": "Your photos never leave your computer - no uploads, no tracking of what you search. That matters for privacy, for people without good internet, and for companies that can't send data to the cloud.",
+      "steering_pivot": "fdv runs MobileCLIP-S0 on the laptop itself - 512-d embeddings, AVX2 fallback when there's no graphics card - with zero telemetry.",
+      "target_anchor": "fdv C++20 on-device search (MobileCLIP-S0 512-d, HF-identical BPE, 45,900x strace)",
+      "anchor_id": "fdv_search",
+      "invited_followup": "Isn't cloud AI better?",
+      "knockout_answer": "Bigger, yes; but for search over your own files, a small local model is fast, private and free to run - and good enough for finding photos.",
+      "red_flags_to_avoid": [
+        "Privacy alarmism",
+        "fdv is Linux-only v0.1.0 - never claim Windows/macOS support, OCR, or a server product",
+        "45,900x is the measured embed-vs-metadata COST RATIO, not a speedup - filter-order payoff is regime-dependent",
+        "DeepDir-FaceScan is in progress - label it so"
+      ]
+    }
+  ]
+}
