@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Interview</title>
+<meta name="theme-color" content="#202124">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%2300897b%22 d=%22M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4Z%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/meet.css">
+<script src="/static/meet.js" defer></script>
+</head>
+<body>
+
+<!-- ============================== Lobby ("Ready to join?") -->
+<section id="lobby" class="lobby">
+  <div class="lobby-preview">
+    <div class="preview-frame">
+      <video id="preview" autoplay muted playsinline></video>
+      <div id="preview-off" class="preview-off">Camera is off</div>
+      <div class="preview-controls">
+        <button id="lobby-mic" class="round-btn" title="Microphone" aria-label="Toggle microphone">
+          <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+        </button>
+        <button id="lobby-cam" class="round-btn" title="Camera" aria-label="Toggle camera">
+          <svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4Z"/></svg>
+        </button>
+      </div>
+      <div class="lobby-meter"><span id="lobby-level"></span></div>
+    </div>
+  </div>
+
+  <div class="lobby-side">
+    <h1>Ready to join?</h1>
+    <p class="muted" id="lobby-sub">Mock interview · your resume question bank</p>
+
+    <label class="field">Interviewer
+      <select id="persona"></select>
+    </label>
+    <p class="hint" id="persona-hint"></p>
+
+    <label class="field">Topic
+      <select id="domain"><option value="">Mixed (persona default)</option></select>
+    </label>
+
+    <div class="field">Engine
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="mode" value="live"><span>Gemini Live<small>real-time voice, most human</small></span></label>
+        <label><input type="radio" name="mode" value="local"><span>Local GPU<small>Whisper + Kokoro on your laptop</small></span></label>
+      </div>
+    </div>
+
+    <div class="toggles">
+      <label><input type="checkbox" id="followups" checked> Follow-up questions</label>
+      <label><input type="checkbox" id="curveball"> Curveballs</label>
+      <label><input type="checkbox" id="coach"> Show coach notes during the call</label>
+    </div>
+
+    <label class="field">Patience before I reply
+      <input type="range" id="patience" min="600" max="2200" step="100" value="1100">
+      <span class="hint" id="patience-val">1.1 s of silence</span>
+    </label>
+
+    <button id="join" class="join-btn" disabled>Join now</button>
+    <div id="engine-status" class="engine-status">Checking engines…</div>
+    <p class="hint">Use headphones for the most natural back-and-forth. Say things like
+      <em>"ask me about CUDA"</em>, <em>"repeat that"</em>, <em>"skip"</em>,
+      <em>"how did I do?"</em> or <em>"let's end the interview"</em>.</p>
+  </div>
+</section>
+
+<!-- ============================== Call -->
+<section id="call" class="call hidden">
+  <div id="status-chip" class="status-chip"><span class="dot"></span><span id="status-text">Connecting…</span></div>
+  <div id="notice" class="notice hidden"></div>
+
+  <main class="stage">
+    <div class="tiles">
+      <div class="tile interviewer-tile" id="interviewer-tile">
+        <div class="avatar-wrap">
+          <div class="ring" id="ring"></div>
+          <div class="avatar" id="avatar">IN</div>
+        </div>
+        <div class="tile-name" id="interviewer-name">Interviewer</div>
+        <div class="speaking-icon" id="speaking-icon"><i></i><i></i><i></i></div>
+      </div>
+      <div class="tile self-tile" id="self-tile">
+        <video id="selfview" autoplay muted playsinline></video>
+        <div class="avatar self-avatar" id="self-avatar">You</div>
+        <div class="tile-name">You <span id="mic-off-badge" class="badge hidden">muted</span></div>
+        <div class="speaking-icon" id="self-speaking"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+
+    <div id="captions" class="captions">
+      <div class="cap-line" id="cap-interviewer"><b></b><span></span></div>
+      <div class="cap-line" id="cap-you"><b>You</b><span></span></div>
+    </div>
+
+    <form id="typebox" class="typebox hidden" autocomplete="off">
+      <input id="typeinput" placeholder="Type your answer and press Enter…">
+      <button type="submit">Send</button>
+    </form>
+  </main>
+
+  <aside id="panel" class="panel hidden">
+    <div class="panel-head">
+      <div class="tabs">
+        <button class="tab active" data-tab="notes">Interview notes</button>
+        <button class="tab" data-tab="transcript">Transcript</button>
+      </div>
+      <button class="icon-btn" id="panel-close" aria-label="Close panel">✕</button>
+    </div>
+    <div class="panel-body" id="tab-notes">
+      <div class="card" id="q-card">
+        <div class="chips"><span class="chip" id="q-domain">—</span><span class="chip" id="q-diff"></span></div>
+        <p id="q-text" class="q-text">The interviewer will ask the first question shortly.</p>
+      </div>
+      <div class="card" id="score-card">
+        <h3>Last answer</h3>
+        <div class="meter-row"><span>Technical accuracy</span><div class="meter"><i id="acc-bar"></i></div><b id="acc-val">–</b></div>
+        <div class="meter-row"><span>Steering control</span><div class="meter"><i id="steer-bar"></i></div><b id="steer-val">–</b></div>
+        <div class="meter-row"><span>Follow-up</span><div class="meter"><i id="fu-bar"></i></div><b id="fu-val">–</b></div>
+        <ul id="feedback" class="feedback"></ul>
+        <details id="reveal">
+          <summary>Reveal the ideal answer</summary>
+          <h4>30-second answer</h4><p id="r-ideal"></p>
+          <h4>Steering pivot → <span id="r-anchor"></span></h4><p id="r-pivot"></p>
+          <h4>Follow-up it invites</h4><p id="r-follow"></p>
+          <h4>Knockout answer</h4><p id="r-knock"></p>
+          <h4>Red flags</h4><ul id="r-flags"></ul>
+        </details>
+      </div>
+      <div class="card latency" id="latency-card">
+        <h3>Speed</h3>
+        <div class="lat-grid">
+          <span>Speech→text</span><b id="lat-stt">–</b>
+          <span>Think</span><b id="lat-brain">–</b>
+          <span>First audio</span><b id="lat-tts">–</b>
+          <span>Reply after you stop</span><b id="lat-total">–</b>
+        </div>
+        <p class="hint" id="engine-line"></p>
+      </div>
+    </div>
+    <div class="panel-body hidden" id="tab-transcript"><ol id="transcript" class="transcript"></ol></div>
+  </aside>
+
+  <footer class="bar">
+    <div class="bar-left"><span id="clock"></span><span class="sep">|</span><span id="meeting-title">Mock interview</span></div>
+    <div class="bar-center">
+      <button id="btn-mic" class="ctrl" title="Turn off microphone (Ctrl+D)" aria-label="Microphone">
+        <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
+      </button>
+      <button id="btn-cam" class="ctrl" title="Turn off camera (Ctrl+E)" aria-label="Camera">
+        <svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4Z"/></svg>
+      </button>
+      <button id="btn-cc" class="ctrl on" title="Captions (c)" aria-label="Captions">
+        <svg viewBox="0 0 24 24"><path d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm-8 7H9.5v-.5h-2v3h2V13H11v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1Zm7 0h-1.5v-.5h-2v3h2V13H18v1a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1Z"/></svg>
+      </button>
+      <button id="btn-type" class="ctrl" title="Type an answer (t)" aria-label="Type">
+        <svg viewBox="0 0 24 24"><path d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm-9 3h2v2h-2V8Zm0 3h2v2h-2v-2ZM8 8h2v2H8V8Zm0 3h2v2H8v-2Zm-1 2H5v-2h2v2Zm0-3H5V8h2v2Zm9 7H8v-2h8v2Zm0-4h-2v-2h2v2Zm0-3h-2V8h2v2Zm3 3h-2v-2h2v2Zm0-3h-2V8h2v2Z"/></svg>
+      </button>
+      <button id="btn-skip" class="ctrl" title="Next question (n)" aria-label="Next question">
+        <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12Zm10-12v12h2V6h-2Z"/></svg>
+      </button>
+      <button id="btn-end" class="ctrl end" title="Leave call" aria-label="Leave call">
+        <svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85a1 1 0 0 1-1.41-.02L.29 13.08a1 1 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67a1 1 0 0 1 0 1.41l-2.48 2.48a1 1 0 0 1-1.41.02 11.27 11.27 0 0 0-2.66-1.85 1 1 0 0 1-.56-.9v-3.1A15.9 15.9 0 0 0 12 9Z"/></svg>
+      </button>
+    </div>
+    <div class="bar-right">
+      <button id="btn-panel" class="icon-btn light" title="Interview notes" aria-label="Interview notes">
+        <svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2V7Zm0 4h2v6h-2v-6Zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z"/></svg>
+      </button>
+    </div>
+  </footer>
+</section>
+
+<!-- ============================== Ended -->
+<section id="ended" class="ended hidden">
+  <h1>You left the interview</h1>
+  <div id="summary" class="summary"></div>
+  <div class="ended-actions">
+    <button id="rejoin" class="join-btn">Rejoin</button>
+    <button id="to-lobby" class="ghost-btn">Return to lobby</button>
+  </div>
+</section>
+
+</body>
+</html>

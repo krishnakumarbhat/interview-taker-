@@ -54,3 +54,36 @@ Editing the bank: change `bank_source/d*.py` (or `pivot_revisions.py`), then run
 Speed: Steering Mode never imports ChromaDB/Gemini; the Classic coach now caches resume
 parsing and renders only the selected section. Set `GEMINI_THINKING_LEVEL=low` for faster
 Gemini generation and grading.
+
+## Voice interview (Google-Meet style call)
+
+A real-time spoken mock interview in the browser: lobby ("Ready to join?") with camera preview,
+an interviewer tile that speaks, live captions, transcript, coach notes and a scorecard.
+
+```bash
+./scripts/run_interview_call.sh            # starts http://127.0.0.1:8790 and opens the browser
+./scripts/run_interview_call.sh --stop
+```
+
+Click **Join now** and just talk. The interviewer opens with a random question from the
+312-question bank (spaced-repetition aware) and understands spoken steering:
+"ask me about CUDA", "let's switch to behavioural", "repeat that", "skip", "how did I do?",
+"let me think", "let's end the interview". Every answer is graded (Technical Accuracy /
+Steering Control); the follow-up from the bank is asked once; weak spots return first next time.
+
+| Engine | How it works | Needs |
+|---|---|---|
+| **Gemini Live** | Browser mic → local server → Gemini Live native audio (speech-to-speech, its own VAD, barge-in). Questions still come from the bank via a tool call; answers are graded locally. | `GEMINI_API_KEY` in `interview/.env` (newest Live model auto-detected) |
+| **Local GPU** | faster-whisper (large-v3-turbo, or small.en when VRAM is tight) → interviewer brain → Kokoro TTS, all on the laptop GPU. Optional Gemini text reactions when a key is set. | NVIDIA GPU; falls back to CPU / browser speech |
+
+Measured on an RTX 3050 Laptop (4 GB): Kokoro first audio ~70–120 ms, Whisper turbo ~450 ms per
+chunk, transcribed *while you talk* (at each pause), so the interviewer starts ~0.1 s after the
+"patience" silence (default 1.1 s, adjustable in the lobby). Talk over the interviewer to
+interrupt; if it cut in while you were only pausing, it stops, merges the rest into the same
+answer and waits longer for the rest of that question. Headphones give the cleanest audio.
+
+Code: `flow_15_voice_brain.py` (conversation + intents), `flow_16_speech.py` (Whisper/Kokoro),
+`flow_17_gemini_live.py` (Live bridge + model discovery), `flow_18_voice_server.py` (FastAPI +
+WebSocket), `voice_static/` (UI + AudioWorklets). Optional shared site-packages trees can be
+supplied through `INTERVIEW_GPU_SITE`, `INTERVIEW_CPU_SITE` or `INTERVIEW_EXTRA_SITE_DIRS`;
+Kokoro lives in `~/.local/share/interview-coach/pylibs` (override with `INTERVIEW_VOICE_LIBS`).
