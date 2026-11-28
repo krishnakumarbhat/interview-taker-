@@ -1,0 +1,56 @@
+# Interview Memory Coach
+
+Local-first interview preparation tool for AI/ML and software engineering interviews.
+
+Core capabilities:
+
+- Default resume-driven interview flow using the local PDF in the workspace.
+- Five interview sections: Resume, GitHub, Deep Dive, Coding, and HR.
+- Persistent local memory with SQLite for history and ChromaDB for semantic recall.
+- Spaced repetition so weak answers come back sooner and strong answers are deferred.
+- Optional Gemini-backed question generation and answer evaluation.
+- Temporary JD targeting through the UI without persisting the JD by default.
+
+Run locally:
+
+```bash
+python3 -m venv .venv
+env -u PYTHONPATH .venv/bin/pip install -e .[dev]
+./scripts/run_app.sh
+```
+
+Environment variables:
+
+- `GEMINI_API_KEY`: enables Gemini question generation and grading.
+- `GEMINI_MODEL`: defaults to `gemini-3.1-flash-lite-preview`.
+- `ENABLE_SUPABASE_SYNC`: remains `false` by default.
+
+## Steering Mode (resume question bank)
+
+A 312-question bank (26 per domain × 12 domains) grounded in `krishna_resume.pdf/.tex`
+lives in `../data/resume_bank/` (one JSON per domain + `index.json`). Every question carries
+`direct_answer_30s`, `steering_pivot` → `target_anchor`, `invited_followup`,
+`knockout_answer` and `red_flags_to_avoid`.
+
+```bash
+./scripts/run_steering.sh -p principal                 # C++20/CUDA principal engineer
+./scripts/run_steering.sh -p recruiter --curveball     # recruiter with off-angle prompts
+./scripts/run_steering.sh -d rlvr_grpo -n 5            # one domain, five questions
+./scripts/run_steering.sh --stats                      # weak spots / spaced repetition
+./scripts/run_steering.sh --list | --validate
+./scripts/run_app.sh                                   # Streamlit UI (Steering Mode is the default tab)
+```
+
+Answers are scored locally (instant, offline) on **Technical Accuracy 0–5** (coverage of the
+ideal answer, minus 1.5 per detected trap such as "unique_ptr is ref-counted" or "a CUDA kernel
+is a CNN filter") and **Steering Control 0–5** (direct opening, landing on the anchor with a
+concrete metric plus a bridge, 30–150 words). `--llm` / the UI toggle adds Gemini deep grading.
+Progress lives in `storage/steering_progress.json`; missed C++20/CUDA fundamentals come back the
+next day.
+
+Editing the bank: change `bank_source/d*.py` (or `pivot_revisions.py`), then run
+`python3 scripts/build_resume_bank.py`. A test fails if the committed JSON is stale.
+
+Speed: Steering Mode never imports ChromaDB/Gemini; the Classic coach now caches resume
+parsing and renders only the selected section. Set `GEMINI_THINKING_LEVEL=low` for faster
+Gemini generation and grading.
