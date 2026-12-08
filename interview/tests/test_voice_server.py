@@ -66,6 +66,7 @@ def test_local_interview_end_to_end(client) -> None:
         opening = receive_until(ws, "say")
         question = next(m for m in opening if m["type"] == "question")["question"]
         assert question["domain"] == "cuda_gpu"
+        assert question["text"] in opening[-1]["text"]
         q = bank.by_id[question["id"]]
 
         ws.send_text(
@@ -74,7 +75,9 @@ def test_local_interview_end_to_end(client) -> None:
         graded = receive_until(ws, "say")
         score = next(m for m in graded if m["type"] == "score")["entry"]
         assert score["question_id"] == q.id and score["technical_accuracy"] >= 4
-        assert q.invited_followup in graded[-1]["text"]
+        probe_text = graded[-1]["text"]
+        assert "?" in probe_text
+        assert not any(m["type"] == "question" for m in graded)
 
         ws.send_text(json.dumps({"type": "text", "text": "okay, ask me about Kalman filters"}))
         switched = receive_until(ws, "say")
@@ -95,3 +98,16 @@ def test_live_mode_without_key_falls_back(client) -> None:
         message = ws.receive_json()
         assert message["type"] == "error" and message["fallback"] == "local"
         assert "GEMINI_API_KEY" in message["text"]
+
+
+def test_local_probe_stays_on_topic_and_can_be_repeated(client) -> None:
+    with client.websocket_connect("/ws/interview") as ws:
+        ws.send_json({"type": "start", "mode": "local", "domain": "cuda_gpu", "followups": True})
+        receive_until(ws, "say")
+        ws.send_json({"type": "text", "text": "I would look around first and see what happens."})
+        turn = receive_until(ws, "say")
+        assert not any(m["type"] == "question" for m in turn)
+        assert turn[-1]["text"].endswith("?")
+        ws.send_json({"type": "text", "text": "Could you repeat that?"})
+        repeated = receive_until(ws, "say")[-1]["text"]
+        assert repeated.endswith(turn[-1]["text"].rsplit(". ", 1)[-1])

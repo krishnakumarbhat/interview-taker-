@@ -1,11 +1,11 @@
 """Conversational interviewer brain for the voice interview (stdlib only).
 
 Turns candidate utterances (already transcribed) into interviewer replies:
-  * opens with a greeting and a random bank question (spaced-repetition aware),
+  * opens with a greeting and a bank question (spaced-repetition aware),
   * understands spoken commands - "ask me about CUDA", "repeat", "skip", "how did I do",
     "let me think", "end the interview",
   * grades answers locally (Technical Accuracy / Steering Control), reacts like a human,
-    asks the bank's invited follow-up once, then moves on,
+    asks a candidate-dependent probe once, then moves on,
   * keeps short fragments ("so, um...") as part of the same answer instead of grading them.
 
 Both the local GPU pipeline and the Gemini Live bridge use `TopicResolver` and the grading
@@ -364,6 +364,8 @@ class Reply:
     followup_score: int | None = None
     ended: bool = False
     asked_followup: bool = False
+    question_text: str | None = None  # actual (rephrased/work-sample) question shown to UI
+    probe_text: str | None = None  # candidate-answer-dependent follow-up probe
 
 
 class Reactor(Protocol):
@@ -419,6 +421,136 @@ def _pick(rng: random.Random, options: tuple[str, ...]) -> str:
     return rng.choice(options)
 
 
+# Each scenario preserves the competency tested by the original bank item. The
+# original question is safer than an invented scenario when we have not reviewed one.
+_SCENARIOS: dict[str, str] = {
+    "cuda_gpu-001": (
+        "Suppose you're moving a loop from the CPU to a GPU. How does a CUDA kernel turn "
+        "that loop into parallel work?"
+    ),
+    "cuda_gpu-002": (
+        "Suppose a GPU launch has thousands of work items and only a few streaming "
+        "multiprocessors. How does CUDA organize and schedule that work?"
+    ),
+    "cuda_gpu-003": (
+        "Suppose you're splitting an image ranking pipeline between the CPU and GPU. "
+        "How would you decide which code runs on the host and which runs on the device?"
+    ),
+    "cuda_gpu-004": (
+        "Suppose threads in a block repeatedly read the same tile of input. "
+        "How would you decide where to store the tile and each thread's temporary values?"
+    ),
+    "cuda_gpu-005": (
+        "Suppose some threads skip a branch while the others load a shared tile. "
+        "How would you make sure no thread reads the tile before it's ready?"
+    ),
+    "cpp_systems-001": (
+        "Suppose a C++ function acquires a lock and then throws before it reaches its cleanup "
+        "code. How would you make sure the lock is released on every path?"
+    ),
+    "cpp_systems-002": (
+        "Suppose a cache and a worker both use an object, and an observer must not keep it alive. "
+        "How would you model ownership in C++?"
+    ),
+    "cpp_systems-004": (
+        "Suppose a C++ vector reallocates, and moving one of its elements might throw. "
+        "Why might the vector choose to copy the elements instead?"
+    ),
+    "llm_serving_hpc-001": (
+        "Suppose a teammate needs to run GPU inference on the shared Aptiv cluster. "
+        "How would you explain what Slurm does between submission and execution?"
+    ),
+    "llm_serving_hpc-002": (
+        "Suppose an inference job runs in Docker locally but the shared HPC cluster doesn't "
+        "permit a Docker daemon. How would you adapt the packaging for deployment?"
+    ),
+    "llm_serving_hpc-003": (
+        "Suppose you need to decide whether a model can serve 32,000 tokens on a single GPU. "
+        "How would you estimate the memory required for its KV cache?"
+    ),
+    "llm_serving_hpc-004": (
+        "Suppose you serve a model on one laptop and also as a high-concurrency GPU service. "
+        "How would you choose between llama.cpp and vLLM?"
+    ),
+    "llm_serving_hpc-005": (
+        "Suppose long prompts slow time to first token, but token streaming has a different "
+        "performance profile. What accounts for that difference?"
+    ),
+    "backend_rag-001": (
+        "Imagine I'm on call and a job submitted through the Aptiv dashboard never finishes. "
+        "Can you trace the job through the platform from submission to result?"
+    ),
+    "radar_tracking-001": (
+        "Suppose two cars return echoes at the same range but have different radial speeds. "
+        "How would an FMCW radar separate them?"
+    ),
+    "rlvr_grpo-001": (
+        "Suppose you're training a model on math problems with automatically checkable answers. "
+        "How would a verifier change the training setup compared with human preference feedback?"
+    ),
+    "robot_learning-001": (
+        "Imagine I'm reviewing Project Aegis. Can you walk me through how one task flows from "
+        "perceiving the scene to making contact?"
+    ),
+    "core_ml-001": (
+        "Suppose you're implementing training for a small neural network from scratch. "
+        "How would you figure out how changing an early weight affects the final loss?"
+    ),
+    "core_ml-002": (
+        "Suppose doubling an input sequence more than doubles the cost of self-attention. "
+        "What is the model computing that explains the increase?"
+    ),
+    "fdv_deepdir-001": (
+        "Suppose I have thousands of local photos with unhelpful filenames. "
+        "How would fdv help me find a specific image without sending my files to a service?"
+    ),
+    "archimind-001": (
+        "Suppose I'm onboarding to a repository I've never seen. "
+        "How would I use ArchiMind to understand its architecture?"
+    ),
+    "oss_foundations-001": (
+        "Walk me through what a scikit-learn user would have experienced before your fix. "
+        "What changed because of your contribution?"
+    ),
+}
+_SCENARIO_IDS = frozenset(_SCENARIOS)
+
+
+def scenario_opening(question: BankQuestion) -> str:
+    """Use a reviewed scenario when it preserves the bank's assessment target."""
+    return _SCENARIOS.get(question.id, question.question)
+
+
+_PROBE_PATTERNS = tuple(
+    (re.compile(pattern), probe)
+    for pattern, probe in (
+        (r"\b(memory bandwidth|memory bound|coalesc\w+)\b",
+         "What measurement would tell you whether memory traffic is limiting performance?"),
+        (r"\b(occupancy|warp divergence|divergent branches)\b",
+         "What experiment would show whether changing the launch configuration actually helps?"),
+        (r"\b(unique_ptr|shared_ptr|weak_ptr|ownership|raii)\b",
+         "What has to be true about the object's lifetime for that approach to be safe?"),
+        (r"\b(mutex|lock-free|locking|race condition)\b",
+         "How would you test that it still works when two callers arrive at the same time?"),
+        (r"\b(quantiz\w+|precision|fp16|int8)\b",
+         "What result would make you reject that precision tradeoff?"),
+        (r"\b(batch\w+|throughput|p99|tail latency)\b",
+         "How would you tell whether that approach still works under peak load?"),
+        (r"\b(cache|caching|cached)\b",
+         "What happens when the data you're caching changes?"),
+        (r"\b(simulation|sim-to-real|pybullet)\b",
+         "What check would tell you whether the simulation result transfers to hardware?"),
+        (r"\b(metric|metrics|benchmark\w+|profil\w+|tests?|testing)\b",
+         "What result from that check would make you change your mind?"),
+        (r"\b(because|assum\w+|tradeoff|trade-off)\b",
+         "Under what conditions would you make a different choice?"),
+    )
+)
+
+
+# ----------------------------------------------------------------------------- brain
+
+
 @dataclass
 class InterviewBrain:
     session: SteeringSession
@@ -436,6 +568,8 @@ class InterviewBrain:
     _buffer: list[str] = field(default_factory=list, init=False)
     _followup_buffer: list[str] = field(default_factory=list, init=False)
     _nudged: bool = field(default=False, init=False)
+    _last_question_text: str | None = field(default=None, init=False)
+    _last_probe_text: str | None = field(default=None, init=False)
 
     def __post_init__(self) -> None:
         self._rng = random.Random(self.seed)
@@ -466,8 +600,9 @@ class InterviewBrain:
                 return question, label
         domain = focus.domain if focus and focus.domain else self.domain
         persona_key = self.persona_key
-        # A topic outside the persona's default domains still needs a usable pool.
-        question = self.session.next_question(persona_key, domain, curveball=self.curveball)
+        question = self.session.next_question(
+            persona_key, domain, curveball=self.curveball, prefer_ids=_SCENARIO_IDS
+        )
         return question, label
 
     def _ask(self, question: BankQuestion, prefix: str) -> Reply:
@@ -476,8 +611,11 @@ class InterviewBrain:
         self._buffer.clear()
         self._followup_buffer.clear()
         self._nudged = False
-        text = f"{prefix} {question.question}".strip()
-        return Reply(text=text, question=question)
+        asked = scenario_opening(question)
+        self._last_question_text = asked
+        self._last_probe_text = None
+        text = f"{prefix} {asked}".strip()
+        return Reply(text=text, question=question, question_text=asked)
 
     # ---------------------------------------------------------------- public API
 
@@ -494,6 +632,8 @@ class InterviewBrain:
             len(self.results),
             self._nudged,
             self.focus,
+            self._last_question_text,
+            self._last_probe_text,
         )
         if self.phase == "ended":
             return Reply(
@@ -515,13 +655,20 @@ class InterviewBrain:
         snap = getattr(self, "_snapshot", None)
         if snap is None or self.phase == "ended":
             return False
-        current, phase, buffer, fu_buffer, n_results, nudged, focus = snap
+        current, phase, buffer, fu_buffer, n_results, nudged, focus, opening, probe = snap
         self.current, self.phase, self.focus, self._nudged = current, phase, focus, nudged
         self._buffer, self._followup_buffer = buffer, fu_buffer
         last_text = getattr(self, "_last_utterance", "")
         if last_text:
             (self._followup_buffer if phase == "followup" else self._buffer).append(last_text)
         del self.results[n_results:]
+        # If rolling back from followup, also clear the followup_score from the main result.
+        if phase == "followup" and self.results:
+            self.results[-1].pop("followup_score", None)
+            self.results[-1].pop("followup_answer", None)
+        # Restore the exact adapted opening/probe text for repeat/rollback.
+        self._last_question_text = opening
+        self._last_probe_text = probe
         self._snapshot = None
         return True
 
@@ -562,8 +709,10 @@ class InterviewBrain:
     def _on_repeat(self, _utterance: str, _intent: Intent) -> Reply:
         assert self.current is not None
         if self.phase == "followup":
-            return Reply(text="Sure. " + self.current.invited_followup)
-        return Reply(text="Sure. " + self.current.question)
+            probe = self._last_probe_text or self.current.invited_followup
+            return Reply(text=f"Follow-up: {probe}", probe_text=probe)
+        opening = self._last_question_text or scenario_opening(self.current)
+        return Reply(text=opening, question_text=opening)
 
     def _on_clarify(self, _utterance: str, _intent: Intent) -> Reply:
         assert self.current is not None
@@ -698,13 +847,8 @@ class InterviewBrain:
             self._record(result, answer)
             self._buffer.clear()
             return result
-        if self.phase == "followup" and self._followup_buffer:
-            score, _missed = self.session.evaluator.evaluate_followup(
-                self.current, " ".join(self._followup_buffer)
-            )
-            if self.results:
-                self.results[-1]["followup_score"] = score
-            self._followup_buffer.clear()
+        if self.phase == "followup":
+            self._save_probe_answer()
         return None
 
     def _reaction(self, result: SteeringResult) -> str:
@@ -725,58 +869,59 @@ class InterviewBrain:
             base += _RAMBLE
         return base
 
+    def _candidate_probe(self, answer: str) -> str:
+        """Ask about an observed choice without inferring what the candidate meant."""
+        normalized = answer.casefold()
+        for pattern, probe in _PROBE_PATTERNS:
+            if pattern.search(normalized):
+                return probe
+        return "What would be your first concrete step?"
+
     def _finish_answer(self) -> Reply:
         assert self.current is not None
         answer = " ".join(self._buffer)
         result = self.session.submit(self.current, answer)
         self._record(result, answer)
         self._buffer.clear()
-        followup = None
-        if self.ask_followups and result.technical_accuracy >= 2:
-            followup = self.current.invited_followup
-        reaction = None
-        if self.reactor is not None:
-            try:
-                reaction = self.reactor.react(
-                    self.current, answer, result, self.persona.framing, followup
-                )
-            except Exception:  # LLM is optional; never break the call
-                reaction = None
-        reaction = reaction or self._reaction(result)
-        if followup:
+        if self.ask_followups:
+            probe = self._candidate_probe(answer)
+            self._last_probe_text = probe
+            self.results[-1]["adaptive_probe"] = probe
             self.phase = "followup"
             self._nudged = False
-            text = (
-                reaction
-                if (self.reactor and reaction and followup[:20] in reaction)
-                else (f"{reaction} Follow-up: {followup}")
-            )
-            return Reply(text=text, result=result, asked_followup=True)
+            return Reply(text=probe, result=result, asked_followup=True, probe_text=probe)
         question, _ = self.pick_question()
+        reaction = self._reaction(result)
+        if self.reactor is not None:
+            try:
+                rewritten = self.reactor.react(self.current, answer, result, self.persona.framing, None)
+            except Exception:  # Optional enhancement must not break the local call.
+                rewritten = None
+            if rewritten and "?" not in rewritten:
+                reaction = rewritten
         reply = self._ask(question, f"{reaction} {_pick(self._rng, _TRANSITIONS)}")
         reply.result = result
         return reply
 
     def _finish_followup(self) -> Reply:
-        assert self.current is not None
-        answer = " ".join(self._followup_buffer)
-        score, missed = self.session.evaluator.evaluate_followup(self.current, answer)
-        if self.results:
-            self.results[-1]["followup_score"] = score
-            self.results[-1]["followup_answer"] = answer
-        self._followup_buffer.clear()
-        if score >= 4:
-            lead = _pick(
-                self._rng, ("Great, that's the depth I wanted.", "Exactly.", "Good, that's it.")
-            )
-        elif score >= 2:
-            lead = "Okay, partly." + (f" The key bit is {missed[0]}." if missed else "")
-        else:
-            lead = "Not quite." + (f" I'd have expected {missed[0]} to come up." if missed else "")
+        self._save_probe_answer()
         question, _ = self.pick_question()
-        reply = self._ask(question, f"{lead} {_pick(self._rng, _TRANSITIONS)}")
-        reply.followup_score = score
-        return reply
+        return self._ask(question, f"Thanks. {_pick(self._rng, _TRANSITIONS)}")
+
+    def _save_probe_answer(self) -> None:
+        if self.results and self._followup_buffer:
+            self.results[-1]["followup_answer"] = " ".join(self._followup_buffer)
+        self._followup_buffer.clear()
+
+    @property
+    def current_question_text(self) -> str | None:
+        """The exact adapted opening text for the current question."""
+        return self._last_question_text or (scenario_opening(self.current) if self.current else None)
+
+    @property
+    def current_probe_text(self) -> str | None:
+        """The exact probe text for the current follow-up."""
+        return self._last_probe_text
 
 
 def split_sentences(text: str) -> list[str]:

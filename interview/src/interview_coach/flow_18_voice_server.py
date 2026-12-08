@@ -144,7 +144,10 @@ class LocalCall:
             )
         if reply.question is not None:
             await self.send_json(
-                {"type": "question", "question": _question_payload(reply.question)}
+                {
+                    "type": "question",
+                    "question": _question_payload(reply.question, text=reply.question_text),
+                }
             )
         await self.send_json(
             {"type": "caption", "role": "interviewer", "text": reply.text, "final": True}
@@ -222,7 +225,9 @@ class LocalCall:
         if await asyncio.to_thread(self.brain.reopen_last):
             payload = {"type": "retract"}
             if self.brain.current is not None:
-                payload["question"] = _question_payload(self.brain.current)
+                payload["question"] = _question_payload(
+                    self.brain.current, text=self.brain.current_question_text
+                )
             await self.send_json(payload)
 
     # ---------------------------------------------------------------- listening

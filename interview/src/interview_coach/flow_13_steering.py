@@ -694,6 +694,8 @@ class SteeringSession:
         domain: str | None = None,
         curveball: bool = False,
         now: datetime | None = None,
+        *,
+        prefer_ids: frozenset[str] = frozenset(),
     ) -> BankQuestion:
         persona = PERSONAS[persona_key]
         now = now or _utc_now()
@@ -722,7 +724,7 @@ class SteeringSession:
 
         due = [q for q in styled if self.progress.is_due(q.id, now)]
         if due:
-            ranked = sorted(due, key=urgency, reverse=True)
+            ranked = sorted(due, key=lambda q: (urgency(q), q.id in prefer_ids), reverse=True)
             choice = ranked[0] if self._rng.random() < 0.7 else self._rng.choice(ranked[:4])
         else:
             unseen = [q for q in styled if q.id not in self.progress.items]

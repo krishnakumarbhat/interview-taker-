@@ -55,7 +55,41 @@ def test_session_config_is_valid_for_the_sdk(bridge, monkeypatch) -> None:
     assert names == {"get_next_question", "end_interview"}
     assert config.input_audio_transcription is not None
     assert config.speech_config.voice_config.prebuilt_voice_config.voice_name == "Charon"
-    assert "get_next_question" in config.system_instruction
+    instruction = config.system_instruction
+    assert "get_next_question" in instruction
+    assert "realistic engineering decision or debugging scenario" in instruction
+    assert "specific choice or assumption" in instruction
+    assert "do not read it verbatim" in instruction
+
+
+def test_gemini_reactor_prompt_contract(monkeypatch) -> None:
+    captured = {}
+
+    class FakeModels:
+        def generate_content(self, *, model, contents, config):
+            captured["model"] = model
+            captured["contents"] = contents
+            captured["config"] = config
+            return SimpleNamespace(text=" I see. What about expiry? ")
+
+    class FakeClient:
+        def __init__(self, api_key, http_options):
+            captured["api_key"] = api_key
+            captured["http_options"] = http_options
+            self.models = FakeModels()
+
+    monkeypatch.setattr(genai, "Client", FakeClient)
+    reactor = live.GeminiReactor("fake-text-model", key="test-key")
+    q = load_bank().questions[0]
+    result = SimpleNamespace(
+        technical_accuracy=4, steering_control=5, missed_terms=["latency"], traps_triggered=[]
+    )
+
+    out = reactor.react(q, "We used Redis for caching.", result, "Be rigorous.", "What about expiry?")
+    assert out == "I see. What about expiry?"
+    assert 'ask exactly this one question: "What about expiry?"' in captured["contents"]
+    assert "Redis for caching" in captured["contents"]
+    assert captured["model"] == "fake-text-model"
 
 
 def test_tool_calls_pick_questions_and_grade_answers(bridge) -> None:
