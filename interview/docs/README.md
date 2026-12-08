@@ -60,6 +60,18 @@ Gemini generation and grading.
 A real-time spoken mock interview in the browser: lobby ("Ready to join?") with camera preview,
 an interviewer tile that speaks, live captions, transcript, coach notes and a scorecard.
 
+Voice runs on a separate local server from the written coach. Start it with the command below,
+then open **Open voice interview ↗** in the coach or go directly to <http://127.0.0.1:8790>.
+Allow microphone access (camera is optional), click **Join now**, and answer aloud. Pause when
+you finish; you don’t need to press Send. To hear the question again, say “repeat that.”
+
+With follow-ups on, the local interviewer stays on the same question for one probe, even
+after a weak answer. It uses cues such as memory bandwidth, throughput, ownership, or
+testing to choose a follow-up; if it has no clear cue, it asks for a concrete first step.
+Reviewed scenarios replace some bank prompts without changing what the initial question
+tests. The written coach is unchanged. Adaptive probes are recorded but are not scored
+against the bank's scripted follow-up answer.
+
 ```bash
 ./scripts/run_interview_call.sh            # starts http://127.0.0.1:8790 and opens the browser
 ./scripts/run_interview_call.sh --stop
