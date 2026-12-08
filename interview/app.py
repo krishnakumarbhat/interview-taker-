@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -388,6 +389,11 @@ def render_classic_mode() -> None:
 
 def main() -> None:
     st.set_page_config(page_title="Interview Coach", layout="wide")
+    st.link_button(
+        "Open voice interview ↗",
+        f"http://127.0.0.1:{os.getenv('INTERVIEW_PORT', '8790')}/",
+        help="Meet your AI interviewer in a separate call. Answer out loud; no typing required.",
+    )
     with st.sidebar:
         mode = st.radio("Mode", [STEERING_MODE, CLASSIC_MODE], index=0)
         st.divider()

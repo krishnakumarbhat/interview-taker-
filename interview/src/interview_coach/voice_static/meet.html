@@ -12,11 +12,11 @@
 <body>
 
 <!-- ============================== Lobby ("Ready to join?") -->
-<section id="lobby" class="lobby">
+<section id="lobby" class="lobby" aria-labelledby="lobby-title">
   <div class="lobby-preview">
     <div class="preview-frame">
-      <video id="preview" autoplay muted playsinline></video>
-      <div id="preview-off" class="preview-off">Camera is off</div>
+      <video id="preview" autoplay muted playsinline aria-label="Your camera preview"></video>
+      <div id="preview-off" class="preview-off" role="status">Camera is off (optional)</div>
       <div class="preview-controls">
         <button id="lobby-mic" class="round-btn" title="Microphone" aria-label="Toggle microphone">
           <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z"/></svg>
@@ -30,7 +30,7 @@
   </div>
 
   <div class="lobby-side">
-    <h1>Ready to join?</h1>
+    <h1 id="lobby-title">Ready to join?</h1>
     <p class="muted" id="lobby-sub">Mock interview · your resume question bank</p>
 
     <label class="field">Interviewer
@@ -62,7 +62,7 @@
 
     <button id="join" class="join-btn" disabled>Join now</button>
     <div id="engine-status" class="engine-status">Checking engines…</div>
-    <p class="hint">Use headphones for the most natural back-and-forth. Say things like
+    <p class="hint">Camera is optional — you can keep it off. Use headphones for the most natural back-and-forth. Say things like
       <em>"ask me about CUDA"</em>, <em>"repeat that"</em>, <em>"skip"</em>,
       <em>"how did I do?"</em> or <em>"let's end the interview"</em>.</p>
   </div>
@@ -70,30 +70,82 @@
 
 <!-- ============================== Call -->
 <section id="call" class="call hidden">
-  <div id="status-chip" class="status-chip"><span class="dot"></span><span id="status-text">Connecting…</span></div>
+  <div id="status-chip" class="status-chip" role="status" aria-live="polite" aria-atomic="true"><span class="dot" aria-hidden="true"></span><span id="status-text">Connecting…</span></div>
   <div id="notice" class="notice hidden"></div>
 
   <main class="stage">
     <div class="tiles">
-      <div class="tile interviewer-tile" id="interviewer-tile">
+      <div class="tile interviewer-tile" id="interviewer-tile" role="group" aria-label="Interviewer tile">
         <div class="avatar-wrap">
-          <div class="ring" id="ring"></div>
-          <div class="avatar" id="avatar">IN</div>
+          <div class="ring" id="ring" aria-hidden="true"></div>
+          <div class="avatar" id="avatar" role="img" aria-label="AI interviewer portrait">
+            <svg class="portrait" viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+              <defs>
+                <radialGradient id="portrait-bg" cx="50%" cy="42%" r="62%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity=".24"/>
+                  <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="portrait-skin" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f2d6c1"/>
+                  <stop offset="100%" stop-color="#e3bfa3"/>
+                </linearGradient>
+                <linearGradient id="portrait-hair" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#2b2f3a"/>
+                  <stop offset="100%" stop-color="#151821"/>
+                </linearGradient>
+                <linearGradient id="portrait-suit" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1a73e8"/>
+                  <stop offset="100%" stop-color="#0d47a1"/>
+                </linearGradient>
+              </defs>
+              <circle cx="100" cy="112" r="98" fill="url(#portrait-bg)"/>
+              <path d="M8 230 C40 178 78 168 100 168 C122 168 160 178 192 230 Z" fill="url(#portrait-suit)"/>
+              <rect x="86" y="148" width="28" height="30" rx="10" fill="url(#portrait-skin)"/>
+              <ellipse cx="100" cy="104" rx="54" ry="62" fill="url(#portrait-skin)"/>
+              <path d="M46 92 C46 48 70 34 100 34 C130 34 154 48 154 92 C150 72 132 62 100 62 C68 62 50 72 46 92 Z" fill="url(#portrait-hair)"/>
+              <path d="M46 92 C52 80 62 74 70 72 L68 86 Z" fill="url(#portrait-hair)"/>
+              <path d="M154 92 C148 80 138 74 130 72 L132 86 Z" fill="url(#portrait-hair)"/>
+              <ellipse cx="46" cy="108" rx="7" ry="12" fill="url(#portrait-skin)"/>
+              <ellipse cx="154" cy="108" rx="7" ry="12" fill="url(#portrait-skin)"/>
+              <g class="portrait-eyes">
+                <ellipse class="portrait-eye" cx="78" cy="100" rx="10" ry="12" fill="#ffffff"/>
+                <circle class="portrait-pupil" cx="78" cy="102" r="4.8" fill="#1f2937"/>
+                <ellipse class="portrait-eye" cx="122" cy="100" rx="10" ry="12" fill="#ffffff"/>
+                <circle class="portrait-pupil" cx="122" cy="102" r="4.8" fill="#1f2937"/>
+              </g>
+              <path d="M66 84 Q78 78 90 84" stroke="#1f2937" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path d="M110 84 Q122 78 134 84" stroke="#1f2937" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path d="M100 108 Q96 120 100 124 Q104 120 100 108" stroke="#c99a80" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <g class="portrait-mouth-group">
+                <ellipse class="portrait-mouth" cx="100" cy="140" rx="15" ry="4" fill="#b85c6b"/>
+              </g>
+              <g class="portrait-circuit">
+                <path d="M30 180 L52 168 L70 174"/>
+                <circle cx="30" cy="180" r="2.2"/>
+                <circle cx="70" cy="174" r="2.2"/>
+                <path d="M130 174 L148 168 L170 180"/>
+                <circle cx="130" cy="174" r="2.2"/>
+                <circle cx="170" cy="180" r="2.2"/>
+              </g>
+            </svg>
+            <span class="avatar-initials" id="avatar-initials">IN</span>
+          </div>
+          <span class="ai-badge" aria-label="Artificial intelligence interviewer">AI</span>
         </div>
         <div class="tile-name" id="interviewer-name">Interviewer</div>
-        <div class="speaking-icon" id="speaking-icon"><i></i><i></i><i></i></div>
+        <div class="speaking-icon" id="speaking-icon" aria-hidden="true"><i></i><i></i><i></i></div>
       </div>
-      <div class="tile self-tile" id="self-tile">
-        <video id="selfview" autoplay muted playsinline></video>
-        <div class="avatar self-avatar" id="self-avatar">You</div>
+      <div class="tile self-tile" id="self-tile" role="group" aria-label="Your tile">
+        <video id="selfview" autoplay muted playsinline aria-label="Your camera"></video>
+        <div class="avatar self-avatar" id="self-avatar" role="img" aria-label="Your avatar when camera is off">You</div>
         <div class="tile-name">You <span id="mic-off-badge" class="badge hidden">muted</span></div>
-        <div class="speaking-icon" id="self-speaking"><i></i><i></i><i></i></div>
+        <div class="speaking-icon" id="self-speaking" aria-hidden="true"><i></i><i></i><i></i></div>
       </div>
     </div>
 
-    <div id="captions" class="captions">
-      <div class="cap-line" id="cap-interviewer"><b></b><span></span></div>
-      <div class="cap-line" id="cap-you"><b>You</b><span></span></div>
+    <div id="captions" class="captions" role="region" aria-live="polite" aria-label="Captions">
+      <div class="cap-line" id="cap-interviewer" role="status"><b></b><span></span></div>
+      <div class="cap-line" id="cap-you" role="status"><b>You</b><span></span></div>
     </div>
 
     <form id="typebox" class="typebox hidden" autocomplete="off">
@@ -125,8 +177,8 @@
           <summary>Reveal the ideal answer</summary>
           <h4>30-second answer</h4><p id="r-ideal"></p>
           <h4>Steering pivot → <span id="r-anchor"></span></h4><p id="r-pivot"></p>
-          <h4>Follow-up it invites</h4><p id="r-follow"></p>
-          <h4>Knockout answer</h4><p id="r-knock"></p>
+          <h4 id="r-follow-label">Follow-up it invites</h4><p id="r-follow"></p>
+          <h4 id="r-knock-label">Knockout answer</h4><p id="r-knock"></p>
           <h4>Red flags</h4><ul id="r-flags"></ul>
         </details>
       </div>

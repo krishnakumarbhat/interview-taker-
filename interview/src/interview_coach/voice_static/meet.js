@@ -110,6 +110,7 @@ function refreshCamUI() {
   $('self-avatar').classList.toggle('hidden', on);
   $('lobby-cam').classList.toggle('off', !on);
   $('btn-cam').classList.toggle('off', !on);
+  for (const id of ['lobby-cam', 'btn-cam']) { const b = $(id); if (b) b.setAttribute('aria-pressed', String(on)); }
 }
 
 function refreshMicUI() {
@@ -118,6 +119,7 @@ function refreshMicUI() {
   $('lobby-mic').classList.toggle('off', !S.micOn);
   $('btn-mic').classList.toggle('off', !S.micOn);
   $('mic-off-badge').classList.toggle('hidden', S.micOn);
+  for (const id of ['lobby-mic', 'btn-mic']) { const b = $(id); if (b) b.setAttribute('aria-pressed', String(S.micOn)); }
 }
 
 // ============================================================================ call
@@ -133,8 +135,9 @@ async function joinCall() {
   resetScoreCard();
 
   const who = PEOPLE[personaKey] || { name: 'Interviewer', role: '', color: '#1e8e3e' };
-  $('avatar').textContent = initials(who.name);
-  $('avatar').style.background = who.color;
+  $('avatar-initials').textContent = initials(who.name);
+  $('avatar').style.setProperty('--accent', who.color);
+  $('avatar').setAttribute('aria-label', `AI interviewer portrait: ${who.name}`);
   $('interviewer-name').textContent = `${who.name} · ${who.role}`;
   $('cap-interviewer').querySelector('b').textContent = who.name;
   $('meeting-title').textContent = `Interview with ${who.name}`;
@@ -320,8 +323,10 @@ function onScore(e, fu) {
   $('r-ideal').textContent = e.ideal_answer || '';
   $('r-anchor').textContent = e.target_anchor || '';
   $('r-pivot').textContent = e.steering_pivot || '';
-  $('r-follow').textContent = e.invited_followup || '';
-  $('r-knock').textContent = e.knockout_answer || '';
+  $('r-follow-label').textContent = e.adaptive_probe ? 'Follow-up asked in this call' : 'Follow-up it invites';
+  $('r-follow').textContent = e.adaptive_probe || e.invited_followup || '';
+  $('r-knock-label').classList.toggle('hidden', Boolean(e.adaptive_probe));
+  $('r-knock').textContent = e.adaptive_probe ? '' : (e.knockout_answer || '');
   const fl = $('r-flags'); fl.innerHTML = '';
   for (const f of e.red_flags || []) { const li = document.createElement('li'); li.textContent = f; fl.appendChild(li); }
 }
@@ -409,9 +414,9 @@ function browserSay(text) {
   const voices = speechSynthesis.getVoices().filter((v) => v.lang.startsWith('en'));
   u.voice = voices.find((v) => /Google|Natural|Neural/i.test(v.name)) || voices[0] || null;
   u.rate = 1.05;
-  u.onstart = () => { S.browserSpeaking = true; setStatus('speaking', `${S.interviewerName} is speaking`);
+  u.onstart = () => { S.browserSpeaking = true; $('interviewer-tile').classList.add('speaking'); setStatus('speaking', `${S.interviewerName} is speaking`);
     if (S.firstAudioAfterTurn && S.lastSpeechEnd) { setLatency('lat-total', performance.now() - S.lastSpeechEnd); S.firstAudioAfterTurn = false; } };
-  u.onend = u.onerror = () => { S.browserSpeaking = false; S.ttsEnded = true; afterInterviewerTurn(); };
+  u.onend = u.onerror = () => { S.browserSpeaking = false; $('interviewer-tile').classList.remove('speaking'); S.ttsEnded = true; afterInterviewerTurn(); };
   speechSynthesis.speak(u);
 }
 
@@ -507,7 +512,7 @@ function wire() {
   $('join').onclick = () => joinCall().catch((e) => { showNotice(`Could not start: ${e.message}`, 8000); });
   $('btn-end').onclick = leaveCall;
   $('btn-skip').onclick = () => { S.player && S.player.port.postMessage('flush'); speechSynthesis.cancel(); send({ type: 'skip' }); };
-  $('btn-cc').onclick = () => { S.captionsOn = !S.captionsOn; $('captions').classList.toggle('off', !S.captionsOn); $('btn-cc').classList.toggle('on', S.captionsOn); };
+  $('btn-cc').onclick = () => { S.captionsOn = !S.captionsOn; $('captions').classList.toggle('off', !S.captionsOn); $('btn-cc').classList.toggle('on', S.captionsOn); $('btn-cc').setAttribute('aria-pressed', String(S.captionsOn)); };
   $('btn-type').onclick = () => { $('typebox').classList.toggle('hidden'); if (!$('typebox').classList.contains('hidden')) $('typeinput').focus(); };
   $('typebox').onsubmit = (e) => {
     e.preventDefault();
@@ -537,6 +542,7 @@ function wire() {
   const clock = () => { $('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
   clock(); setInterval(clock, 15000);
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
+  for (const [id, val] of [['lobby-mic', S.micOn], ['lobby-cam', S.camOn], ['btn-mic', S.micOn], ['btn-cam', S.camOn], ['btn-cc', S.captionsOn]]) { const b = $(id); if (b) b.setAttribute('aria-pressed', String(val)); }
 }
 
 wire();
